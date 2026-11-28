@@ -18,7 +18,6 @@
   --steel: #5a6b7b;
   --line: #d9e0e6;
   --surface: #ffffff;
-  --todo: #fff3b0;
 
   --display: "Zilla Slab", Rockwell, "Roboto Slab", Georgia, serif;
   --body: "Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -39,7 +38,6 @@
     --navy: #8fc1e8;
     --red: #ff5a6e;
     --red-dark: #ff7d8d;
-    --todo: #5a4a00;
     color-scheme: dark;
   }
 }
@@ -83,13 +81,6 @@ p, ul, ol { margin: 0 0 1em; }
 }
 .skip:focus { left: 1rem; }
 
-/* Placeholders that still need real content: easy to spot in review, remove when filled */
-.todo {
-  background: var(--todo);
-  color: inherit;
-  padding: 0 0.25em;
-  border-radius: 2px;
-}
 
 /* ---------- Header ---------- */
 .site-header {
