@@ -28,9 +28,9 @@ Set `"show_upcoming": false` in `site.json` to hide every "Coming soon" item at 
 
 ## Outstanding placeholders
 
-Content still needed is wrapped in `class="todo"` (shows yellow). List them with:
+Content still to be confirmed is marked TBC. List it with:
 
-    grep -n 'todo' src/pages/*.html build.py
+    grep -n 'TBC' src/pages/*.html
 
 ## Preview locally
 
