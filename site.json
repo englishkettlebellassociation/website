@@ -1,0 +1,98 @@
+{
+  "show_upcoming": true,
+  "sections": [
+    {
+      "id": "membership",
+      "title": "Membership",
+      "href": "membership.html",
+      "summary": "Join or renew. Membership runs January to December and is needed to represent England."
+    },
+    {
+      "id": "compete",
+      "title": "Compete",
+      "href": "compete.html",
+      "summary": "Qualifying for England, the competition calendar and what you need for international events.",
+      "children": [
+        {
+          "title": "Qualify for England",
+          "href": "qualification.html",
+          "summary": "Qualifying standards, the four-submission limit, how team places are allocated and the season timeline."
+        },
+        {
+          "title": "Online qualification",
+          "href": "online-qualification.html",
+          "summary": "Book a video call with the Head Judges and get set up for a valid online attempt."
+        },
+        {
+          "title": "Competition calendar",
+          "href": "calendar.html",
+          "upcoming": true,
+          "summary": "Qualifiers, domestic competitions and international championships for the year."
+        },
+        {
+          "title": "International competition fees",
+          "href": "international-fees.html",
+          "upcoming": true,
+          "summary": "Entry fees for international championships, and how to pay them through the EKA."
+        },
+        {
+          "title": "Federation licences",
+          "href": "licences.html",
+          "upcoming": true,
+          "summary": "Individual IKMF, IUKL and WKSF licences: who needs one and how to get it."
+        },
+        {
+          "title": "Uniform requirements",
+          "href": "uniform.html",
+          "upcoming": true,
+          "summary": "What to wear when you represent England."
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "title": "Records",
+      "href": "records.html",
+      "upcoming": true,
+      "summary": "English national records by discipline, bell weight and bodyweight class."
+    },
+    {
+      "id": "clubs",
+      "title": "Clubs",
+      "href": "clubs.html",
+      "upcoming": true,
+      "summary": "Find a kettlebell sport club or coach near you."
+    },
+    {
+      "id": "kit",
+      "title": "Kit",
+      "href": "kit.html",
+      "upcoming": true,
+      "summary": "Official England team kit, printed to order."
+    },
+    {
+      "id": "about",
+      "title": "About",
+      "href": "about.html",
+      "summary": "How the EKA is run: our aims, constitution, committee and meetings.",
+      "children": [
+        {
+          "title": "Meet the committee",
+          "href": "committee.html",
+          "upcoming": true,
+          "summary": "Who's on the committee and what they do."
+        },
+        {
+          "title": "Terms and refunds",
+          "href": "terms.html",
+          "summary": "The terms for membership, qualification, competition entries and kit, including refunds."
+        },
+        {
+          "title": "Privacy notice",
+          "href": "privacy.html",
+          "summary": "What personal information we hold, why, who we share it with and your rights."
+        }
+      ]
+    }
+  ]
+}
