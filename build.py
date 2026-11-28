@@ -160,7 +160,7 @@ def render(href, meta, body):
       <div>
         <h2>English Kettlebell Association</h2>
         <p>The national governing body for kettlebell sport in England, recognised by the IKMF, IUKL and WKSF.</p>
-        <p>Contact: <span class="todo">[EKA email address on the new domain]</span></p>
+        <p>Contact: <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a></p>
       </div>
       <div>
         <h2>Sections</h2>

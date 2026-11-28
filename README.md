@@ -41,8 +41,8 @@ Content still needed is wrapped in `class="todo"` (shows yellow). List them with
 
 1. Push to `main` of `englishkettlebellassociation/website`.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. Add a file `src/CNAME` containing just the primary domain, and enter the same domain
-   under **Settings → Pages → Custom domain**.
+3. Enter the primary domain under **Settings → Pages → Custom domain**. (No CNAME file is
+   needed when publishing through GitHub Actions.)
 4. At the registrar: `A` records for the apex domain pointing to GitHub Pages
    (check GitHub's documentation for the current addresses) and a `CNAME` for `www`
    pointing to `englishkettlebellassociation.github.io`.
