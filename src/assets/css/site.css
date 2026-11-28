@@ -339,3 +339,6 @@ details > *:not(summary) { margin-top: 0; }
 .records-links { margin-top: 0.75rem; font-size: 0.95rem; color: var(--steel); }
 .small-print { font-size: 0.9rem; color: var(--steel); }
 @media (max-width: 600px) { .records-frame { height: 70vh; min-height: 380px; } }
+
+.formats .status { font-weight: 600; letter-spacing: 0.02em; }
+.formats-note { margin-top: 1rem; font-size: 0.9rem; color: var(--steel); }
