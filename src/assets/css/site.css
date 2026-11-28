@@ -333,3 +333,5 @@ details > *:not(summary) { margin-top: 0; }
 
 .formats .status { font-weight: 600; letter-spacing: 0.02em; }
 .formats-note { margin-top: 1rem; font-size: 0.9rem; color: var(--steel); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
