@@ -1,0 +1,118 @@
+---
+title: England records
+lede: Results, ranks and records set by English lifters, across Girevoy Sport, marathon, pentathlon and IKMF Games.
+description: English kettlebell sport results, ranks and records for every discipline, and how to submit a new result.
+section: records
+---
+    <section class="section">
+      <div class="wrap">
+        <div class="records-controls">
+          <label for="records-category">Choose a lift or discipline</label>
+          <select id="records-category">
+            <optgroup label="Girevoy Sport, 10 minutes">
+              <option value="biathlon-male">Biathlon – men</option>
+              <option value="biathlon-female">Biathlon – women</option>
+              <option value="jerks10-male">Jerk – men</option>
+              <option value="jerks10-female">Jerk – women</option>
+              <option value="snatch10-male">Snatch – men</option>
+              <option value="snatch10-female">Snatch – women</option>
+              <option value="lc10-male">Long cycle – men</option>
+              <option value="lc10-female">Long cycle – women</option>
+              <option value="oalc10">One-arm long cycle</option>
+              <option value="oaj10">One-arm jerk</option>
+            </optgroup>
+            <optgroup label="12-minute snatch">
+              <option value="snatch12-male">12-minute snatch – men</option>
+              <option value="snatch12-female">12-minute snatch – women</option>
+            </optgroup>
+            <optgroup label="IKMF">
+              <option value="marathon-male">Marathon and half marathon – men</option>
+              <option value="marathon-female">Marathon and half marathon – women</option>
+              <option value="pentathlon-male">Pentathlon – men</option>
+              <option value="pentathlon-female">Pentathlon – women</option>
+              <option value="double-pentathlon">Double pentathlon</option>
+              <option value="ikmf-games">IKMF Games</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option value="5min">5-minute sets</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="records-frame" id="records-frame">
+          <div class="records-consent" id="records-consent">
+            <p><strong>The records tables are kept in Google Sheets.</strong> Showing them loads the table from Google, which may set its own cookies.</p>
+            <p><label class="check"><input type="checkbox" id="records-remember" checked> Remember my choice on this device</label></p>
+            <button class="btn btn-primary" type="button" id="records-show">Show the records</button>
+          </div>
+        </div>
+        <p class="records-links"><a id="records-open" href="#" target="_blank" rel="noopener">Open this table in Google Sheets</a> (easier to scroll on a phone)</p>
+      </div>
+    </section>
+
+    <section class="section" id="submit">
+      <div class="wrap prose">
+        <h2>Submit a result</h2>
+        <p>Set a new England result or record? Submit it using the results form. Have the competition name and date, your bodyweight, kettlebell weight and score to hand, and a link to the official results or video if you have one.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeRfJFJeB2yPOIOzNqLDZ0vvEBaWPx0mIiYxHtg_reVrGLiVg/viewform" target="_blank" rel="noopener">Open the results form</a>
+        </div>
+        <p class="small-print">The results tables and form are run by <a href="https://www.kettlebellrecords.org/england.html">Kettlebell Sport Results, Ranks &amp; Records</a> (kettlebellrecords.org), which also publishes results from other countries.</p>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var base = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3IpckvYxUsOYfT_smcIWSNTK4OWHbGtwSUGoWXhWnLntwPuIt81PAdGLvnLdYiasjgtMhd0Rd-Pzm/pubhtml';
+        // Tab ids in the England results spreadsheet (same sheet as kettlebellrecords.org/england.html)
+        var gids = {
+          'biathlon-male': '693484367', 'biathlon-female': '562936350',
+          'jerks10-male': '290970331', 'jerks10-female': '2066802337',
+          'snatch10-male': '761833903', 'snatch10-female': '183445926',
+          'lc10-male': '260710646', 'lc10-female': '142116652',
+          'oalc10': '2124663167', 'oaj10': '810517552',
+          'snatch12-male': '455110014', 'snatch12-female': '2100952594',
+          'marathon-male': '1406913852', 'marathon-female': '1874858257',
+          'pentathlon-male': '513763048', 'pentathlon-female': '844328837',
+          'double-pentathlon': '256399873', 'ikmf-games': '1772408957', '5min': '2037254256'
+        };
+        var KEY = 'eka-records-consent';
+        var select = document.getElementById('records-category');
+        var frame = document.getElementById('records-frame');
+        var openLink = document.getElementById('records-open');
+        var shown = false;
+
+        function remembered() { try { return localStorage.getItem(KEY) === 'yes'; } catch (e) { return false; } }
+        function url(gid, embed) { return base + '?gid=' + gid + '&single=true' + (embed ? '&widget=true&headers=false' : ''); }
+
+        function load() {
+          var gid = gids[select.value];
+          openLink.href = url(gid, false);
+          if (!shown) return;
+          frame.innerHTML = '';
+          var f = document.createElement('iframe');
+          f.src = url(gid, true);
+          f.title = 'England results: ' + select.options[select.selectedIndex].text;
+          f.loading = 'lazy';
+          frame.appendChild(f);
+        }
+
+        function show() {
+          if (document.getElementById('records-remember') && document.getElementById('records-remember').checked) {
+            try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
+          }
+          shown = true; load();
+        }
+
+        // Pick a table from the link, e.g. records.html#snatch10-male
+        var h = (location.hash || '').slice(1);
+        if (gids[h]) select.value = h;
+        select.addEventListener('change', function () {
+          if (history.replaceState) history.replaceState(null, '', '#' + select.value);
+          load();
+        });
+        document.getElementById('records-show').addEventListener('click', show);
+        if (remembered()) shown = true;
+        load();
+      })();
+    </script>
