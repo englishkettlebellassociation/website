@@ -20,6 +20,7 @@ GitHub Actions runs it on every push, so you only need to run it yourself to pre
 """
 import html
 import json
+import re
 import pathlib
 import shutil
 
@@ -202,6 +203,26 @@ def render(href, meta, body):
 '''
 
 
+def open_in_new_tab(page):
+    """Documents (PDF, Word, Excel) and links to other websites open in a new tab,
+    so the EKA site stays open behind them. Downloads are left alone."""
+    def fix(m):
+        tag = m.group(0)
+        href = m.group(1)
+        if "target=" in tag or " download" in tag:
+            return tag
+        is_doc = re.search(r"\.(pdf|docx?|xlsx?)($|[?#])", href, re.I)
+        is_external = href.startswith("http") and not re.match(r"https?://(www\.)?englishkettlebellassociation\.(co\.uk|com)", href)
+        if not (is_doc or is_external):
+            return tag
+        return tag[:-1] + ' target="_blank" rel="noopener">'
+    page = re.sub(r'<a\s[^>]*href="([^"]+)"[^>]*>', fix, page)
+    # tell screen-reader users the link opens a new tab
+    return re.sub(r'(<a\s[^>]*target="_blank"[^>]*>)(.*?)(</a>)',
+                  lambda m: m.group(1) + m.group(2) + ('' if 'new tab' in m.group(2) else '<span class="sr-only"> (opens in a new tab)</span>') + m.group(3),
+                  page, flags=re.S)
+
+
 def coming_soon(section):
     return {"title": section["title"], "lede": section["summary"], "section": section["id"],
             "description": section["summary"]}, '''    <section class="section">
@@ -226,7 +247,7 @@ def main():
     built = set()
     for path in sorted((SRC / "pages").glob("*.html")):
         meta, body = read_page(path)
-        (OUT / path.name).write_text(render(path.name, meta, body), encoding="utf-8")
+        (OUT / path.name).write_text(open_in_new_tab(render(path.name, meta, body)), encoding="utf-8")
         built.add(path.name)
 
     # Placeholder pages for upcoming top-level sections, only while show_upcoming is on
@@ -234,7 +255,7 @@ def main():
         for s in SITE["sections"]:
             if s.get("upcoming") and s["href"] not in built:
                 meta, body = coming_soon(s)
-                (OUT / s["href"]).write_text(render(s["href"], meta, body), encoding="utf-8")
+                (OUT / s["href"]).write_text(open_in_new_tab(render(s["href"], meta, body)), encoding="utf-8")
                 built.add(s["href"])
     print(f"Built {len(built)} pages into {OUT}")
 
