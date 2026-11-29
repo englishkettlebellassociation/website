@@ -6,7 +6,7 @@ description: The official website of the English Kettlebell Association, the nat
     <section class="hero">
       <div class="wrap">
         <div class="hero-text">
-          <h1>Lift for England</h1>
+          <h1><span class="h1-line h1-in">Lift in England.</span> <span class="h1-line">Lift for England.</span></h1>
           <p>The official website of the English Kettlebell Association, the national governing body for kettlebell sport in England. We select and support the athletes who represent England at international championships.</p>
           <div class="actions">
             <a class="btn btn-primary" href="membership.html">Join or renew membership</a>
@@ -27,6 +27,61 @@ description: The official website of the English Kettlebell Association, the nat
         </ul>
       </div>
     </section>
+
+    <section class="section coming-up" id="coming-up" hidden>
+      <div class="wrap">
+        <div class="coming-head">
+          <h2>Coming up</h2>
+          <a href="calendar.html">Full calendar</a>
+        </div>
+        <ul class="up-list" id="up-list"></ul>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var events = {{calendar_json}};
+        var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var LABEL = { 'England team event': 'England team', 'Domestic competition': 'Domestic', 'Online competition': 'Online', 'Other international': 'International' };
+        function d(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        function add(x, n) { var y = new Date(x); y.setDate(y.getDate() + n); return y; }
+        function fmt(x) { return x.getDate() + ' ' + MONTHS[x.getMonth()] + ' ' + x.getFullYear(); }
+        function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var next = events.filter(function (e) { return d(e.end || e.start) >= today; }).slice(0, 3);
+        if (!next.length) return;
+        var list = document.getElementById('up-list');
+        next.forEach(function (e) {
+          var s = d(e.start), en = d(e.end || e.start);
+          var li = el('li', 'up-item');
+          var a = el('a'); a.href = 'calendar.html#ev-' + e.start + '-' + e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+          var date = el('span', 'up-date');
+          date.appendChild(el('span', 'up-day', +s === +en ? String(s.getDate()) : (s.getMonth() === en.getMonth() ? s.getDate() + '–' + en.getDate() : s.getDate() + '+')));
+          date.appendChild(el('span', 'up-month', MONTHS[s.getMonth()] + ' ' + s.getFullYear()));
+          a.appendChild(date);
+          var body = el('span', 'up-body');
+          body.appendChild(el('span', 'tag' + (e.type === 'England team event' ? ' tag-england' : ''), LABEL[e.type] || e.type));
+          body.appendChild(el('span', 'up-name', e.name));
+          var place = [e.town, e.country].filter(Boolean).join(', ');
+          if (place) body.appendChild(el('span', 'up-place', place));
+          // the next deadline that matters to a lifter
+          var dl = [];
+          if (e.type === 'England team event') {
+            var tr = (e.track || 'TBC').toLowerCase();
+            if (tr !== 'uncapped') { dl.push(['Qualify by', add(s, -70)]); dl.push(['Accept your place by', add(s, -63)]); }
+            if (tr !== 'capped' && e.regClose) dl.push(['Qualify and enter by', add(d(e.regClose), -7)]);
+            if (e.ekaDeadline) dl.push(['Pay the EKA by', d(e.ekaDeadline)]);
+          } else if (e.regClose) dl.push(['Entries close', d(e.regClose)]);
+          dl = dl.filter(function (x) { return x[1] >= today; }).sort(function (a, b) { return a[1] - b[1]; });
+          if (dl.length) {
+            var days = Math.round((dl[0][1] - today) / 86400000);
+            body.appendChild(el('span', 'up-deadline' + (days <= 30 ? ' is-soon' : ''), dl[0][0] + ' ' + fmt(dl[0][1]) + (days <= 30 ? ' (' + (days === 0 ? 'today' : days + ' day' + (days === 1 ? '' : 's')) + ')' : '')));
+          }
+          a.appendChild(body);
+          li.appendChild(a); list.appendChild(li);
+        });
+        document.getElementById('coming-up').hidden = false;
+      })();
+    </script>
 
     <section class="section">
       <div class="wrap">

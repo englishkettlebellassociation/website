@@ -1,0 +1,157 @@
+---
+title: Competition calendar
+lede: International championships, domestic competitions and online events, with the dates you need to enter.
+description: Kettlebell sport competition calendar for English lifters: England team events, domestic and online competitions, and entry deadlines.
+section: compete
+---
+    <section class="section">
+      <div class="wrap">
+        <div class="cal-filters" id="cal-filters" role="group" aria-label="Show events"></div>
+        <ul class="event-list" id="event-list"></ul>
+        <noscript><p>Turn on JavaScript to see the calendar.</p></noscript>
+        <details class="past-events" id="past-wrap" hidden>
+          <summary>Past events</summary>
+          <ul class="event-list" id="past-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap prose">
+        <h2>Entering an England team event</h2>
+        <ol class="steps">
+          <li><strong>Qualify</strong>Reach your <a href="qualification.html">qualification target</a> before the selection deadline shown for the event.</li>
+          <li><strong>Accept your place</strong>For events with limited places, invited lifters have one week to accept.</li>
+          <li><strong>Pay your entry fee to the EKA</strong>Pay the EKA by its entry deadline. Fees for international events are set by the organiser; the EKA collects them in pounds.</li>
+          <li><strong>The EKA enters the team</strong>The EKA sends the organiser one entry form and one payment for the whole England team.</li>
+        </ol>
+        <p>Domestic and online competitions are entered directly with the organiser. Know of an event that’s missing? Email <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a>.</p>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var events = {{calendar_json}};
+        var listEl = document.getElementById('event-list'), pastEl = document.getElementById('past-list');
+        var filtersEl = document.getElementById('cal-filters');
+        var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var LABEL = { 'England team event': 'England team', 'Domestic competition': 'Domestic', 'Online competition': 'Online', 'Other international': 'International' };
+        function d(s) { if (!s) return null; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        function add(dt, days) { var x = new Date(dt); x.setDate(x.getDate() + days); return x; }
+        function fmt(dt) { return dt.getDate() + ' ' + MONTHS[dt.getMonth()] + ' ' + dt.getFullYear(); }
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+        function deadlineItem(label, dt) {
+          var li = el('li');
+          var days = Math.round((dt - today) / 86400000);
+          var strong = el('strong', null, fmt(dt));
+          li.appendChild(document.createTextNode(label + ': ')); li.appendChild(strong);
+          if (days < 0) { li.className = 'is-past'; li.appendChild(document.createTextNode(' (passed)')); }
+          else if (days <= 30) { li.className = 'is-soon'; li.appendChild(document.createTextNode(days === 0 ? ' (today)' : ' (in ' + days + ' day' + (days === 1 ? '' : 's') + ')')); }
+          return li;
+        }
+
+        function ics(e) {
+          var s = d(e.start), en = add(d(e.end || e.start), 1);
+          function v(dt) { return dt.getFullYear() + ('0' + (dt.getMonth() + 1)).slice(-2) + ('0' + dt.getDate()).slice(-2); }
+          var loc = [e.venue, e.town, e.country].filter(Boolean).join(', ');
+          var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//English Kettlebell Association//Calendar//EN', 'BEGIN:VEVENT',
+            'UID:' + v(s) + '-' + e.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 40) + '@englishkettlebellassociation.co.uk',
+            'DTSTAMP:' + v(new Date()) + 'T000000Z', 'DTSTART;VALUE=DATE:' + v(s), 'DTEND;VALUE=DATE:' + v(en),
+            'SUMMARY:' + e.name, loc ? 'LOCATION:' + loc.replace(/,/g, '\\,') : '', e.link ? 'URL:' + e.link : '', 'END:VEVENT', 'END:VCALENDAR']
+            .filter(Boolean).join('\r\n');
+          return URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+        }
+
+        function card(e) {
+          var s = d(e.start), en = d(e.end || e.start);
+          var li = el('li', 'event'); li.setAttribute('data-type', e.type);
+          li.id = 'ev-' + e.start + '-' + e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+          var date = el('div', 'event-date');
+          var same = s.getMonth() === en.getMonth() && s.getFullYear() === en.getFullYear();
+          date.appendChild(el('span', 'event-day', +s === +en ? String(s.getDate()) : (same ? s.getDate() + '–' + en.getDate() : s.getDate() + ' ' + MONTHS[s.getMonth()] + ' –')));
+          date.appendChild(el('span', 'event-month', same || +s === +en ? MONTHS[s.getMonth()] + ' ' + s.getFullYear() : en.getDate() + ' ' + MONTHS[en.getMonth()] + ' ' + en.getFullYear()));
+          li.appendChild(date);
+          var body = el('div', 'event-body');
+          var tags = el('p', 'event-tags');
+          var t = el('span', 'tag' + (e.type === 'England team event' ? ' tag-england' : ''), LABEL[e.type] || e.type); tags.appendChild(t);
+          if (e.fed) tags.appendChild(el('span', 'tag', e.fed));
+          if (e.status && e.status !== 'Confirmed') tags.appendChild(el('span', 'tag tag-status', e.status === 'Provisional' ? 'Date to be confirmed' : e.status));
+          body.appendChild(tags);
+          body.appendChild(el('h3', null, e.name));
+          var place = [e.venue, e.town, e.country].filter(Boolean).join(', ');
+          if (place) body.appendChild(el('p', 'event-place', place));
+          if (e.lifts) body.appendChild(el('p', null, e.lifts));
+
+          var box = el('div', 'event-entry');
+          if (e.type === 'England team event') {
+            box.appendChild(el('h4', null, 'Entering with the England team'));
+            var ul = el('ul');
+            var track = (e.track || 'TBC').toLowerCase();
+            if (track !== 'uncapped') {
+              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Qualify by', add(s, -70)));
+              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Accept your place by', add(s, -63)));
+            }
+            if (track !== 'capped' && e.regClose) ul.appendChild(deadlineItem((track === 'uncapped' ? '' : 'If places are unlimited: ') + 'Qualify and enter by', add(d(e.regClose), -7)));
+            if (e.ekaDeadline) ul.appendChild(deadlineItem('Pay your entry fee to the EKA by', d(e.ekaDeadline)));
+            else ul.appendChild(el('li', null, 'EKA entry and payment deadline: to be announced'));
+            if (e.ekaFee) ul.appendChild(el('li', null, 'Entry fee, paid to the EKA: ' + e.ekaFee));
+            box.appendChild(ul);
+            var links = el('p', 'event-entry-links');
+            var a = el('a', null, 'How to qualify'); a.href = 'qualification.html'; links.appendChild(a);
+            if (e.ekaPay) { var pay = el('a', 'btn btn-primary btn-small', 'Pay your entry fee'); pay.href = e.ekaPay; pay.target = '_blank'; pay.rel = 'noopener'; links.appendChild(document.createTextNode(' ')); links.appendChild(pay); }
+            box.appendChild(links);
+          } else {
+            box.appendChild(el('h4', null, 'Entering'));
+            var ul2 = el('ul');
+            ul2.appendChild(el('li', null, 'Enter directly with the organiser.'));
+            if (e.regClose) ul2.appendChild(deadlineItem('Registration closes', d(e.regClose)));
+            box.appendChild(ul2);
+          }
+          if (e.fees) box.appendChild(el('p', 'event-fees', 'Organiser’s entry fees: ' + e.fees));
+          body.appendChild(box);
+
+          var foot = el('p', 'event-links');
+          if (e.link) { var l = el('a', null, 'Event details'); l.href = e.link; l.target = '_blank'; l.rel = 'noopener'; foot.appendChild(l); foot.appendChild(document.createTextNode(' · ')); }
+          var c = el('a', null, 'Add to my calendar'); c.href = ics(e); c.download = e.name.replace(/[^A-Za-z0-9 ]/g, '').trim() + '.ics'; foot.appendChild(c);
+          body.appendChild(foot);
+          li.appendChild(body);
+          return li;
+        }
+
+        var upcoming = events.filter(function (e) { return d(e.end || e.start) >= today; });
+        var past = events.filter(function (e) { return d(e.end || e.start) < today; }).reverse();
+        var lastMonth = '';
+        upcoming.forEach(function (e) {
+          var s = d(e.start), m = s.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+          if (m !== lastMonth) { var h = el('li', 'event-month-head', m); h.setAttribute('data-month', m); listEl.appendChild(h); lastMonth = m; }
+          listEl.appendChild(card(e));
+        });
+        if (!upcoming.length) listEl.appendChild(el('li', 'event-empty', 'No upcoming events listed yet.'));
+        if (past.length) { document.getElementById('past-wrap').hidden = false; past.forEach(function (e) { pastEl.appendChild(card(e)); }); }
+
+        if (location.hash) { var tgt = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (tgt) { tgt.classList.add('is-target'); tgt.scrollIntoView(); } }
+
+        // Filter buttons for the types that are actually in the calendar
+        var types = ['England team event', 'Domestic competition', 'Online competition', 'Other international']
+          .filter(function (t) { return upcoming.some(function (e) { return e.type === t; }); });
+        if (types.length > 1) {
+          ['All'].concat(types).forEach(function (t, i) {
+            var b = el('button', 'cal-filter' + (i === 0 ? ' is-on' : ''), t === 'All' ? 'All events' : LABEL[t]);
+            b.type = 'button'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+            b.addEventListener('click', function () {
+              filtersEl.querySelectorAll('button').forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-pressed', 'false'); });
+              b.classList.add('is-on'); b.setAttribute('aria-pressed', 'true');
+              listEl.querySelectorAll('.event').forEach(function (li) { li.hidden = !(t === 'All' || li.getAttribute('data-type') === t); });
+              listEl.querySelectorAll('.event-month-head').forEach(function (h) {
+                var n = h.nextElementSibling, any = false;
+                while (n && !n.classList.contains('event-month-head')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+                h.hidden = !any;
+              });
+            });
+            filtersEl.appendChild(b);
+          });
+        }
+      })();
+    </script>
