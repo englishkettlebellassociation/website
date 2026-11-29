@@ -100,6 +100,11 @@ def subnav_html(section, current_href):
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
+    if "{{clubs" in body:
+        clubs = load_clubs()
+        body = body.replace("{{clubs_json}}", json.dumps(clubs, ensure_ascii=False).replace("</", "<\\/"))
+        body = body.replace("{{clubs_list}}", club_cards(clubs))
+        body = body.replace("{{clubs_count}}", str(len(clubs)))
     if section and "{{children}}" in body:
         body = body.replace("{{children}}", child_list(section))
 
@@ -172,6 +177,17 @@ def render(href, meta, body):
         </ul>
       </div>
       <div>
+        <h2>Kettlebell sport</h2>
+        <ul>
+          <li><a href="https://www.ikmf-world.com/">IKMF</a></li>
+          <li><a href="https://giri-iukl.com/">IUKL</a></li>
+          <li><a href="https://wksf.site/">WKSF</a></li>
+          <li><a href="https://www.facebook.com/GrassrootsKettlebells">Grassroots Kettlebells</a></li>
+          <li><a href="https://www.facebook.com/groups/TOKCC/">Online Kettlebell Challenge Cup</a></li>
+          <li><a href="https://wolverson-fitness.co.uk/">Wolverson Fitness</a></li>
+        </ul>
+      </div>
+      <div>
         <h2>Follow us</h2>
         <ul>
           <li><a href="https://www.facebook.com/EnglishKettlebellAssociation">Facebook</a></li>
@@ -193,6 +209,17 @@ def render(href, meta, body):
         document.body.classList.toggle('menu-open', open);
       }});
       document.getElementById('yr').textContent = new Date().getFullYear();
+      // Photo rotators: show a different photo from each set on every visit
+      document.querySelectorAll('[data-rotate]').forEach(function (fig) {{
+        try {{
+          var set = JSON.parse(fig.getAttribute('data-rotate'));
+          var p = set[Math.floor(Math.random() * set.length)];
+          var img = fig.querySelector('img'), cap = fig.querySelector('figcaption');
+          img.src = p.src; img.alt = p.alt; img.style.objectPosition = p.pos || '';
+          cap.textContent = p.caption;
+          if (p.credit) {{ var c = document.createElement('span'); c.className = 'credit'; c.textContent = ' ' + p.credit; cap.appendChild(c); }}
+        }} catch (e) {{}}
+      }});
       // On a phone, scroll the section tabs so the current page's tab is in view
       var tab = document.querySelector('.subnav [aria-current="page"]');
       if (tab) {{ var ul = tab.closest('ul'); ul.scrollLeft = tab.parentElement.offsetLeft - 16; }}
@@ -221,6 +248,61 @@ def open_in_new_tab(page):
     return re.sub(r'(<a\s[^>]*target="_blank"[^>]*>)(.*?)(</a>)',
                   lambda m: m.group(1) + m.group(2) + ('' if 'new tab' in m.group(2) else '<span class="sr-only"> (opens in a new tab)</span>') + m.group(3),
                   page, flags=re.S)
+
+
+def load_clubs():
+    """Read data/clubs.xlsx (one row per club) and return the clubs to show on the website."""
+    path = ROOT / "data" / "clubs.xlsx"
+    if not path.exists():
+        return []
+    from openpyxl import load_workbook
+    ws = load_workbook(path, data_only=True)["Clubs"]
+    rows = list(ws.iter_rows(values_only=True))
+    head = [str(h).strip() if h else "" for h in rows[0]]
+    clubs = []
+    for r in rows[1:]:
+        rec = {h: (None if v is None or str(v).strip() in ("", "TBC") else v) for h, v in zip(head, r)}
+        if not rec.get("Club name") or str(rec.get("Show on website") or "").lower() != "yes":
+            continue
+        def num(v):
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return None
+        clubs.append({
+            "name": str(rec["Club name"]).strip(),
+            "town": rec.get("Town or city"), "county": rec.get("County"),
+            "venue": rec.get("Venue / address") if rec.get("Map location") == "Exact" else None,
+            "postcode": rec.get("Postcode") if rec.get("Map location") == "Exact" else None,
+            "lat": num(rec.get("Latitude")), "lng": num(rec.get("Longitude")),
+            "website": rec.get("Website"), "email": rec.get("Email"), "social": rec.get("Facebook / Instagram"),
+            "coaches": rec.get("Coaches"), "summary": rec.get("Summary of offering"),
+            "sessions": rec.get("Session times"), "juniors": rec.get("Juniors welcome"),
+        })
+    clubs.sort(key=lambda c: c["name"].lower())
+    return clubs
+
+
+def club_cards(clubs):
+    out = []
+    for i, c in enumerate(clubs):
+        place = ", ".join(str(x) for x in (c["venue"], c["town"], c["county"], c["postcode"]) if x)
+        rows = []
+        if c["coaches"]: rows.append(f'<p class="club-meta"><strong>Coaches:</strong> {e(str(c["coaches"]))}</p>')
+        if c["sessions"]: rows.append(f'<p class="club-meta"><strong>Sessions:</strong> {e(str(c["sessions"]))}</p>')
+        if str(c["juniors"] or "").lower() == "yes": rows.append('<p class="club-meta"><strong>Juniors welcome</strong></p>')
+        links = []
+        if c["website"]: links.append(f'<a href="{e(str(c["website"]))}">Website</a>')
+        if c["email"]: links.append(f'<a href="mailto:{e(str(c["email"]))}">{e(str(c["email"]))}</a>')
+        if c["social"]: links.append(f'<a href="{e(str(c["social"]))}">Social media</a>')
+        out.append(f'''<li class="club" id="club-{i}" data-i="{i}">
+            <div class="club-head"><h3>{e(c["name"])}</h3><span class="club-distance" hidden></span></div>
+            {f'<p class="club-place">{e(place)}</p>' if place else ''}
+            {f'<p>{e(str(c["summary"]))}</p>' if c["summary"] else ''}
+            {"".join(rows)}
+            {f'<p class="club-links">{" · ".join(links)}</p>' if links else ''}
+          </li>''')
+    return '<ul class="club-list" id="club-list">\n' + "\n".join(out) + "\n</ul>"
 
 
 def coming_soon(section):
