@@ -108,7 +108,7 @@ section: compete
             box.querySelector('.target-num').textContent = r.t;
             box.querySelector('.target-unit').textContent = unit;
             box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (r.n ? ' — ' + r.n : '');
-            if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b));
+            if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b, r.l));
             if (/biathlon/i.test(r.l)) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
             if (/pentathlon/i.test(r.l)) addNote(box, 'Pentathlon points depend on reps and kettlebell weight, using the IKMF pentathlon scoring.');
           }
@@ -116,19 +116,72 @@ section: compete
         }
         function addNote(box, text) { var p = document.createElement('p'); p.className = 'target-note'; p.textContent = text; box.appendChild(p); }
 
-        function pointsHelper(points, bell) {
+        // IKMF maximum average pace for half marathon (30') and marathon (60') single-kettlebell lifts.
+        // Reps above the cap are annulled, so a lighter kettlebell that needs more reps than this can't reach the target.
+        function repCap(lift) {
+          var m = lift.match(/(30|60)'/);
+          if (!m || /double/i.test(lift)) return null;
+          var mins = +m[1], rpm = null;
+          if (/half snatch/i.test(lift)) rpm = 18;
+          else if (/long cycle/i.test(lift)) rpm = 13;
+          else if (/jerk/i.test(lift)) rpm = 20;
+          else if (/snatch/i.test(lift)) rpm = 20;
+          return rpm ? { max: rpm * mins, rpm: rpm, mins: mins } : null;
+        }
+
+        function pointsHelper(points, bell, lift) {
+          var cap = repCap(lift);
+          var kgs = Object.keys(COEF).map(Number).sort(function (a, b) { return a - b; });
+          var need = {}; kgs.forEach(function (kg) { need[kg] = Math.ceil(points / COEF[kg]); });
+          var ok = kgs.filter(function (kg) { return !cap || need[kg] <= cap.max; });
+          var lightest = ok[0];
+
           var d = document.createElement('div'); d.className = 'target-reps';
           var lab = document.createElement('label'); lab.htmlFor = 'target-bell'; lab.textContent = 'Reps needed with a';
           var sel = document.createElement('select'); sel.id = 'target-bell';
+          kgs.forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = kg + 'kg kettlebell'; sel.appendChild(o); });
           var preset = parseInt((bell.match(/(\d+)kg/) || [0, 0])[1], 10);
-          Object.keys(COEF).forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = kg + 'kg kettlebell'; sel.appendChild(o); });
-          sel.value = COEF[preset] ? String(preset) : '24';
+          sel.value = String(COEF[preset] ? Math.max(preset, lightest || preset) : (lightest && lightest > 24 ? lightest : 24));
           var out = document.createElement('strong');
-          function calc() { out.textContent = Math.ceil(points / COEF[sel.value]) + ' reps'; }
+          var warn = document.createElement('p'); warn.className = 'target-warn'; warn.setAttribute('role', 'status');
+          function calc() {
+            var kg = +sel.value, n = need[kg];
+            out.textContent = n + ' reps';
+            if (cap && n > cap.max) {
+              warn.textContent = 'Not possible: the most reps that count in ' + cap.mins + ' minutes is ' + cap.max + ' (' + cap.rpm + ' a minute). ' +
+                (lightest ? 'Choose ' + lightest + 'kg or heavier.' : 'No kettlebell weight reaches this target within the limit.');
+              warn.hidden = false; out.classList.add('is-over');
+            } else {
+              warn.hidden = true; out.classList.remove('is-over');
+              if (cap) { warn.textContent = ''; }
+            }
+          }
           sel.addEventListener('change', calc); calc();
-          d.appendChild(lab); d.appendChild(sel); d.appendChild(document.createTextNode(': ')); d.appendChild(out);
-          var p = document.createElement('p'); p.className = 'target-note'; p.textContent = 'IKMF scores are reps × the coefficient for your kettlebell. With two kettlebells, use the weight of one.';
-          d.appendChild(p);
+          d.appendChild(lab); d.appendChild(sel); d.appendChild(document.createTextNode(': ')); d.appendChild(out); d.appendChild(warn);
+
+          var info = document.createElement('p'); info.className = 'target-note';
+          info.textContent = cap
+            ? 'Maximum pace for this lift: ' + cap.rpm + ' reps a minute, so no more than ' + cap.max + ' reps count in ' + cap.mins + ' minutes. ' + (lightest ? 'Lightest kettlebell that can reach the target: ' + lightest + 'kg.' : '')
+            : 'IKMF scores are reps × the coefficient for your kettlebell.';
+          d.appendChild(info);
+
+          // Every weight at a glance
+          var det = document.createElement('details'); det.className = 'target-table';
+          var sum = document.createElement('summary'); sum.textContent = 'Show reps for every kettlebell weight'; det.appendChild(sum);
+          var tbl = document.createElement('table');
+          tbl.innerHTML = '<thead><tr><th scope="col">Kettlebell</th><th scope="col">Reps needed</th></tr></thead>';
+          var tb = document.createElement('tbody');
+          kgs.forEach(function (kg) {
+            var tr = document.createElement('tr'); var over = cap && need[kg] > cap.max;
+            if (over) tr.className = 'is-over';
+            tr.innerHTML = '<td>' + kg + 'kg</td><td>' + need[kg] + (over ? ' <span>over the ' + cap.max + ' limit</span>' : '') + '</td>';
+            tb.appendChild(tr);
+          });
+          tbl.appendChild(tb); det.appendChild(tbl); d.appendChild(det);
+
+          var p2 = document.createElement('p'); p2.className = 'target-note';
+          p2.textContent = 'With two kettlebells, use the weight of one. 2kg magnetic discs can make in-between weights.';
+          d.appendChild(p2);
           return d;
         }
 
