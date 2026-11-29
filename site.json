@@ -11,7 +11,7 @@
       "id": "compete",
       "title": "Compete",
       "href": "compete.html",
-      "summary": "Qualifying for England, the competition calendar and what you need for international events.",
+      "summary": "Beginner-friendly competitions, the ways to compete, and how to qualify to represent England.",
       "children": [
         {
           "title": "Qualify for England",
@@ -65,8 +65,7 @@
       "id": "kit",
       "title": "Kit",
       "href": "kit.html",
-      "upcoming": true,
-      "summary": "Official England team kit, printed to order."
+      "summary": "Official EKA team and supporters’ kit, from our kit supplier and from the EKA."
     },
     {
       "id": "about",
