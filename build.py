@@ -100,6 +100,8 @@ def subnav_html(section, current_href):
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
+    if "{{calendar_json}}" in body:
+        body = body.replace("{{calendar_json}}", json.dumps(load_calendar(), ensure_ascii=False).replace("</", "<\\/"))
     if "{{targets_json}}" in body:
         rows = load_targets()
         keys = ["f", "s", "a", "l", "b", "w", "u", "n"]
@@ -395,6 +397,57 @@ def club_cards(clubs):
             {f'<p class="club-links">{" · ".join(links)}</p>' if links else ''}
           </li>''')
     return '<ul class="club-list" id="club-list">\n' + "\n".join(out) + "\n</ul>"
+
+
+def load_calendar():
+    """Read the competition calendar spreadsheet (data/*calendar*.xlsx) into a list of events."""
+    import datetime as dt
+    folder = ROOT / "data"
+    path = next((p for p in sorted(folder.glob("*.xlsx")) if "calendar" in p.name.lower() and not p.name.startswith("~$")), None) if folder.exists() else None
+    if not path:
+        print("WARNING: no calendar spreadsheet found in data/")
+        return []
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "openpyxl"], check=False)
+        from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True)
+    ws = next((s for s in wb.worksheets if s.title.strip().lower() == "calendar"), wb.worksheets[0])
+    rows = list(ws.iter_rows(values_only=True))
+    head = [str(h or "").strip().lower() for h in rows[0]]
+
+    def val(v):
+        if v is None:
+            return None
+        if isinstance(v, (dt.datetime, dt.date)):
+            return (v.date() if isinstance(v, dt.datetime) else v).isoformat()
+        s = str(v).strip()
+        return None if s == "" or s.upper() == "TBC" else s
+
+    events = []
+    for r in rows[1:]:
+        rec = {h: val(v) for h, v in zip(head, r)}
+        if not rec.get("event name") or str(rec.get("show on website") or "").lower() not in ("yes", "y", "true"):
+            continue
+        if not rec.get("start date"):
+            print(f"  {rec['event name']}: no start date - not shown")
+            continue
+        events.append({
+            "name": rec["event name"], "status": rec.get("status") or "Confirmed",
+            "type": rec.get("type") or "Other international", "fed": rec.get("federation or series"),
+            "start": rec["start date"], "end": rec.get("end date"),
+            "venue": rec.get("venue"), "town": rec.get("town or city"), "country": rec.get("country"),
+            "lifts": rec.get("lifts / events"), "fees": rec.get("entry fees (short summary)"),
+            "regOpen": rec.get("registration opens"), "regClose": rec.get("registration closes"),
+            "track": (rec.get("selection track") or "TBC"), "qual": rec.get("qualification needed"),
+            "ekaDeadline": rec.get("eka entry and payment deadline"), "ekaFee": rec.get("fee payable to the eka"),
+            "ekaPay": rec.get("eka payment link"), "link": rec.get("event link"),
+        })
+    events.sort(key=lambda e: e["start"])
+    print(f"Calendar: {len(events)} events from {path.name}")
+    return events
 
 
 def bw_label(v):

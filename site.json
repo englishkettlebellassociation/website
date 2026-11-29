@@ -26,14 +26,7 @@
         {
           "title": "Competition calendar",
           "href": "calendar.html",
-          "upcoming": true,
-          "summary": "Qualifiers, domestic competitions and international championships for the year."
-        },
-        {
-          "title": "International competition fees",
-          "href": "international-fees.html",
-          "upcoming": true,
-          "summary": "Entry fees for international championships, and how to pay them through the EKA."
+          "summary": "International championships, domestic and online competitions, with entry deadlines."
         },
         {
           "title": "Federation licences",
