@@ -468,3 +468,18 @@ details > *:not(summary) { margin-top: 0; }
 .target-table tr.is-over span { font-size: 0.85rem; }
 .target-table[open] summary, .target-table summary:hover { color: #fff; }
 .target-table { border-bottom: 0; max-width: none; }
+
+/* Pentathlon planner */
+.penta-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.95rem; }
+.penta-table th, .penta-table td { text-align: left; padding: 0.4rem 0.3rem; border-bottom: 1px solid rgba(255,255,255,0.2); vertical-align: middle; }
+.penta-table thead th { color: #c3d3e0; font-weight: 600; font-size: 0.85rem; }
+.penta-table tbody th { font-weight: 600; }
+.penta-table tbody th span { display: block; font-weight: 400; font-size: 0.8rem; color: #c3d3e0; }
+.penta-table select, .penta-table input { width: 100%; min-width: 4.2rem; font: 400 1rem var(--body); padding: 0.45rem 0.4rem; border-radius: 5px; border: 1px solid #fff; background: #fff; color: #14202b; }
+.penta-table input.is-over { outline: 3px solid #ff5a6e; }
+.penta-pts { font-weight: 700; text-align: right !important; white-space: nowrap; }
+.penta-total { margin: 0.9rem 0 0; font-weight: 700; font-size: 1.1rem; }
+.penta-total.is-done { color: #9fe3a6; }
+.penta-suggest { margin-top: 0.8rem; background: #fff; color: #0c3b5e; border: 0; cursor: pointer; }
+.penta-suggest:hover { background: #e8eef3; }
+@media (max-width: 420px) { .penta-table { font-size: 0.85rem; } .penta-table select, .penta-table input { min-width: 3.6rem; } }
