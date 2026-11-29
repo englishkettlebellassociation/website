@@ -110,7 +110,7 @@ section: compete
             box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (r.n ? ' — ' + r.n : '');
             if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b, r.l));
             if (/biathlon/i.test(r.l)) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
-            if (/pentathlon/i.test(r.l)) addNote(box, 'Pentathlon points depend on reps and kettlebell weight, using the IKMF pentathlon scoring.');
+            if (/pentathlon/i.test(r.l) && unit === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
           }
           resultEl.appendChild(box);
         }
@@ -182,6 +182,100 @@ section: compete
           var p2 = document.createElement('p'); p2.className = 'target-note';
           p2.textContent = 'With two kettlebells, use the weight of one. 2kg magnetic discs can make in-between weights.';
           d.appendChild(p2);
+          return d;
+        }
+
+        // IKMF pentathlon: points per rep = kettlebell weight / 8 (weight of one kettlebell for the double pentathlon).
+        // Each lift has a maximum rep count; reps above it score nothing.
+        function pentaHelper(target, lift, sex) {
+          var double = /double/i.test(lift);
+          var lifts = double
+            ? [['Clean', 42], ['Long cycle press', 30], ['Jerk', 36], ['Half snatch', 30], ['Strict push press', 36]]
+            : [['Clean', 120], ['Long cycle press', 60], ['Jerk', 120], ['Half snatch', 108], ['Strict push press', 120]];
+          var mins = double ? 3 : 6;
+          var weights = []; for (var kg = 4; kg <= 48; kg += 2) weights.push(kg);
+          // Start every lift on the lightest kettlebell that can reach the target, so the plan is possible from the outset
+          var maxReps = lifts.reduce(function (a, L) { return a + L[1]; }, 0);
+          var start = weights.filter(function (kg) { return maxReps * kg / 8 >= target; })[0] || weights[weights.length - 1];
+          start = Math.max(start, double ? 8 : 12);
+
+          var d = document.createElement('div'); d.className = 'target-reps penta';
+          var intro = document.createElement('p'); intro.className = 'target-note';
+          intro.textContent = 'Plan your pentathlon: choose a kettlebell for each lift' + (double ? ' (the weight of one of the pair)' : '') +
+            ' and enter your reps. Each rep scores the kettlebell weight ÷ 8, so a ' + (double ? '2 × 24kg' : '24kg') + ' rep is worth 3 points. Each lift lasts ' + mins + ' minutes.';
+          d.appendChild(intro);
+
+          var tbl = document.createElement('table'); tbl.className = 'penta-table';
+          tbl.innerHTML = '<thead><tr><th scope="col">Lift</th><th scope="col">Kettlebell (kg)</th><th scope="col">Reps</th><th scope="col">Points</th></tr></thead>';
+          var tb = document.createElement('tbody'); tbl.appendChild(tb);
+          var rowsEls = lifts.map(function (L, i) {
+            var tr = document.createElement('tr');
+            var th = document.createElement('th'); th.scope = 'row'; th.innerHTML = L[0] + '<span>max ' + L[1] + ' reps</span>';
+            var sel = document.createElement('select'); sel.setAttribute('aria-label', L[0] + ' kettlebell');
+            weights.forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = (double ? '2×' : '') + kg; sel.appendChild(o); });
+            sel.value = String(start);
+            var inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = L[1]; inp.inputMode = 'numeric';
+            inp.setAttribute('aria-label', L[0] + ' reps'); inp.placeholder = '0';
+            var pts = document.createElement('td'); pts.className = 'penta-pts';
+            var td1 = document.createElement('td'); td1.appendChild(sel);
+            var td2 = document.createElement('td'); td2.appendChild(inp);
+            tr.appendChild(th); tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(pts); tb.appendChild(tr);
+            sel.addEventListener('change', update); inp.addEventListener('input', update);
+            return { sel: sel, inp: inp, pts: pts, cap: L[1] };
+          });
+          d.appendChild(tbl);
+
+          var total = document.createElement('p'); total.className = 'penta-total'; total.setAttribute('aria-live', 'polite');
+          var warn = document.createElement('p'); warn.className = 'target-warn'; warn.hidden = true;
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-small penta-suggest';
+          btn.textContent = 'Suggest reps for these kettlebells';
+          d.appendChild(total); d.appendChild(warn); d.appendChild(btn);
+
+          function f(r) { return +r.sel.value / 8; }
+          function round1(x) { return Math.round(x * 100) / 100; }
+          function update() {
+            var sum = 0, maxPossible = 0;
+            rowsEls.forEach(function (r) {
+              var reps = parseInt(r.inp.value, 10) || 0;
+              var counted = Math.min(reps, r.cap);
+              var p = counted * f(r);
+              r.pts.textContent = round1(p);
+              r.inp.classList.toggle('is-over', reps > r.cap);
+              sum += p; maxPossible += r.cap * f(r);
+            });
+            sum = round1(sum);
+            total.textContent = sum >= target
+              ? 'Total ' + sum + ' points: target of ' + target + ' reached ✓'
+              : 'Total ' + sum + ' points: ' + round1(target - sum) + ' more needed for ' + target;
+            total.classList.toggle('is-done', sum >= target);
+            var over = rowsEls.some(function (r) { return (parseInt(r.inp.value, 10) || 0) > r.cap; });
+            if (maxPossible < target) {
+              warn.textContent = 'Not possible with these kettlebells: even maximum reps on every lift score ' + round1(maxPossible) + ' points. Choose heavier kettlebells for some lifts.';
+              warn.hidden = false;
+            } else if (over) {
+              warn.textContent = 'Reps above a lift’s maximum don’t score. Points shown only count up to the maximum.';
+              warn.hidden = false;
+            } else warn.hidden = true;
+          }
+
+          // Spread the target across the lifts, filling any lift that hits its maximum and sharing the rest
+          btn.addEventListener('click', function () {
+            var remaining = target, open = rowsEls.slice(), guard = 0;
+            rowsEls.forEach(function (r) { r.inp.value = ''; });
+            while (open.length && remaining > 0 && guard++ < 10) {
+              var share = remaining / open.length, capped = [];
+              open.forEach(function (r) { if (Math.ceil(share / f(r)) >= r.cap) capped.push(r); });
+              if (!capped.length) {
+                open.forEach(function (r) { r.inp.value = Math.ceil(share / f(r)); });
+                remaining = 0;
+              } else {
+                capped.forEach(function (r) { r.inp.value = r.cap; remaining -= r.cap * f(r); });
+                open = open.filter(function (r) { return capped.indexOf(r) < 0; });
+              }
+            }
+            update();
+          });
+          update();
           return d;
         }
 
