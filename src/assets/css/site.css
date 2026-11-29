@@ -396,3 +396,4 @@ details > *:not(summary) { margin-top: 0; }
   .club-map { height: 340px; position: relative; top: 0; }
 }
 .leaflet-container { font: inherit; }
+.map-fallback { padding: 1.25rem; color: var(--steel); }
