@@ -193,16 +193,15 @@ section: compete
             ? [['Clean', 42], ['Long cycle press', 30], ['Jerk', 36], ['Half snatch', 30], ['Strict push press', 36]]
             : [['Clean', 120], ['Long cycle press', 60], ['Jerk', 120], ['Half snatch', 108], ['Strict push press', 120]];
           var mins = double ? 3 : 6;
-          var weights = []; for (var kg = 4; kg <= 48; kg += 2) weights.push(kg);
-          // Start every lift on the lightest kettlebell that can reach the target, so the plan is possible from the outset
-          var maxReps = lifts.reduce(function (a, L) { return a + L[1]; }, 0);
-          var start = weights.filter(function (kg) { return maxReps * kg / 8 >= target; })[0] || weights[weights.length - 1];
-          start = Math.max(start, double ? 8 : 12);
+          var weights = []; for (var kg = 4; kg <= 48; kg += 2) weights.push(kg);   // 48kg is the heaviest IKMF kettlebell
+          // Starting plan based on real results (kettlebellrecords.org England and international pentathlon tables):
+          // the clean is usually lifted about a third heavier than the average weight, the other four a little lighter.
+          var WEIGHT_RATIO = [1.33, 0.92, 0.96, 0.88, 0.88];
 
           var d = document.createElement('div'); d.className = 'target-reps penta';
           var intro = document.createElement('p'); intro.className = 'target-note';
-          intro.textContent = 'Plan your pentathlon: choose a kettlebell for each lift' + (double ? ' (the weight of one of the pair)' : '') +
-            ' and enter your reps. Each rep scores the kettlebell weight ÷ 8, so a ' + (double ? '2 × 24kg' : '24kg') + ' rep is worth 3 points. Each lift lasts ' + mins + ' minutes.';
+          intro.textContent = 'Plan your pentathlon: choose a kettlebell and reps for each lift' + (double ? ' (the weight of one of the pair)' : '') +
+            '. Each rep scores the kettlebell weight ÷ 8, so a ' + (double ? '2 × 24kg' : '24kg') + ' rep is worth 3 points. Each lift lasts ' + mins + ' minutes. The starting plan below assumes maximum reps on the first four lifts, with any shortfall on the strict push press, and kettlebells split the way lifters usually do in competition (a heavier clean, the other four similar). Adjust it to suit you.';
           d.appendChild(intro);
 
           var tbl = document.createElement('table'); tbl.className = 'penta-table';
@@ -213,7 +212,6 @@ section: compete
             var th = document.createElement('th'); th.scope = 'row'; th.innerHTML = L[0] + '<span>max ' + L[1] + ' reps</span>';
             var sel = document.createElement('select'); sel.setAttribute('aria-label', L[0] + ' kettlebell');
             weights.forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = (double ? '2×' : '') + kg; sel.appendChild(o); });
-            sel.value = String(start);
             var inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = L[1]; inp.inputMode = 'numeric';
             inp.setAttribute('aria-label', L[0] + ' reps'); inp.placeholder = '0';
             var pts = document.createElement('td'); pts.className = 'penta-pts';
@@ -225,10 +223,25 @@ section: compete
           });
           d.appendChild(tbl);
 
+          // Starting plan: maximum reps on the first four lifts, with any shortfall taken on the final lift
+          // (strict push press). Kettlebells follow the usual competition pattern of a heavier clean.
+          (function startingPlan() {
+            function snap(kg) { return Math.min(48, Math.max(4, Math.round(kg / 2) * 2)); }
+            var plan = null;
+            for (var mean = 4; mean <= 48; mean += 0.5) {
+              var kgs = WEIGHT_RATIO.map(function (r) { return snap(mean * r); });
+              var maxPts = kgs.reduce(function (a, kg, i) { return a + lifts[i][1] * kg / 8; }, 0);
+              if (maxPts >= target) { plan = kgs; break; }
+            }
+            if (!plan) plan = lifts.map(function () { return 48; });
+            rowsEls.forEach(function (r, i) { r.sel.value = String(plan[i]); });
+            fillReps();
+          })();
+
           var total = document.createElement('p'); total.className = 'penta-total'; total.setAttribute('aria-live', 'polite');
           var warn = document.createElement('p'); warn.className = 'target-warn'; warn.hidden = true;
           var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-small penta-suggest';
-          btn.textContent = 'Suggest reps for these kettlebells';
+          btn.textContent = 'Fill reps for these kettlebells';
           d.appendChild(total); d.appendChild(warn); d.appendChild(btn);
 
           function f(r) { return +r.sel.value / 8; }
@@ -258,23 +271,27 @@ section: compete
             } else warn.hidden = true;
           }
 
-          // Spread the target across the lifts, filling any lift that hits its maximum and sharing the rest
-          btn.addEventListener('click', function () {
-            var remaining = target, open = rowsEls.slice(), guard = 0;
-            rowsEls.forEach(function (r) { r.inp.value = ''; });
-            while (open.length && remaining > 0 && guard++ < 10) {
-              var share = remaining / open.length, capped = [];
-              open.forEach(function (r) { if (Math.ceil(share / f(r)) >= r.cap) capped.push(r); });
-              if (!capped.length) {
-                open.forEach(function (r) { r.inp.value = Math.ceil(share / f(r)); });
-                remaining = 0;
-              } else {
-                capped.forEach(function (r) { r.inp.value = r.cap; remaining -= r.cap * f(r); });
-                open = open.filter(function (r) { return capped.indexOf(r) < 0; });
+          // Maximum reps on the first four lifts; the final lift (strict push press) makes up the rest.
+          // If the first four alone already pass the target, reps come off the push press first, then earlier lifts.
+          function fillReps() {
+            var n = rowsEls.length;
+            rowsEls.forEach(function (r) { r.inp.value = r.cap; });
+            var need = target;
+            for (var i = 0; i < n - 1; i++) need -= rowsEls[i].cap * f(rowsEls[i]);
+            var last = rowsEls[n - 1];
+            if (need > 0) {
+              last.inp.value = Math.min(last.cap, Math.ceil(need / f(last)));
+            } else {
+              last.inp.value = 0;
+              // first four exceed the target on their own: trim from the half snatch backwards
+              var spare = -need;
+              for (var j = n - 2; j >= 0 && spare > 0; j--) {
+                var r = rowsEls[j], cut = Math.min(r.cap, Math.floor(spare / f(r)));
+                r.inp.value = r.cap - cut; spare -= cut * f(r);
               }
             }
-            update();
-          });
+          }
+          btn.addEventListener('click', function () { fillReps(); update(); });
           update();
           return d;
         }
