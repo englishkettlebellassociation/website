@@ -48,6 +48,9 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 
 body {
   margin: 0;
+  /* Zilla Slab uses old-style figures by default (numbers rise and drop like lowercase letters).
+     Lining figures keep numbers the same height everywhere, which reads better for targets and scores. */
+  font-variant-numeric: lining-nums;
   background: var(--chalk);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--body);
@@ -483,3 +486,5 @@ details > *:not(summary) { margin-top: 0; }
 .penta-suggest { margin-top: 0.8rem; background: #fff; color: #0c3b5e; border: 0; cursor: pointer; }
 .penta-suggest:hover { background: #e8eef3; }
 @media (max-width: 420px) { .penta-table { font-size: 0.85rem; } .penta-table select, .penta-table input { min-width: 3.6rem; } }
+
+.target-num, .penta-pts, .penta-table input, .target-table td { font-variant-numeric: lining-nums tabular-nums; }
