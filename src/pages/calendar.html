@@ -22,7 +22,7 @@ section: compete
         <ol class="steps">
           <li><strong>Qualify</strong>Reach your <a href="qualification.html">qualification target</a> before the selection deadline shown for the event.</li>
           <li><strong>Accept your place</strong>For events with limited places, invited lifters have one week to accept.</li>
-          <li><strong>Pay your entry fee to the EKA</strong>Pay the EKA by its entry deadline. Fees for international events are set by the organiser; the EKA collects them in pounds.</li>
+          <li><strong>Pay your entry fee to the EKA</strong>Pay the EKA by its entry deadline, through your Membermojo account. Fees for international events are set by the organiser; the EKA collects them in pounds. For your first IUKL event of the year, the IUKL licence is paid at the same time.</li>
           <li><strong>The EKA enters the team</strong>The EKA sends the organiser one entry form and one payment for the whole England team.</li>
         </ol>
         <p>Domestic and online competitions are entered directly with the organiser. Know of an event that’s missing? Email <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a>.</p>
@@ -97,10 +97,14 @@ section: compete
             if (e.ekaDeadline) ul.appendChild(deadlineItem('Pay your entry fee to the EKA by', d(e.ekaDeadline)));
             else ul.appendChild(el('li', null, 'EKA entry and payment deadline: to be announced'));
             if (e.ekaFee) ul.appendChild(el('li', null, 'Entry fee, paid to the EKA: ' + e.ekaFee));
+            if (/iukl/i.test(e.fed || '')) {
+              var lic = el('li', null, 'IUKL licence: €60 (€30 for para-athletes, none for under-18s), paid with your entry fee if this is your first IUKL event of the year. ');
+              var la = el('a', null, 'About licences'); la.href = 'membership.html#licence'; lic.appendChild(la); ul.appendChild(lic);
+            }
             box.appendChild(ul);
             var links = el('p', 'event-entry-links');
             var a = el('a', null, 'How to qualify'); a.href = 'qualification.html'; links.appendChild(a);
-            if (e.ekaPay) { var pay = el('a', 'btn btn-primary btn-small', 'Pay your entry fee'); pay.href = e.ekaPay; pay.target = '_blank'; pay.rel = 'noopener'; links.appendChild(document.createTextNode(' ')); links.appendChild(pay); }
+            if (e.ekaPay) { var pay = el('a', 'btn btn-primary btn-small', 'Enter and pay'); pay.href = e.ekaPay; pay.target = '_blank'; pay.rel = 'noopener'; links.appendChild(document.createTextNode(' ')); links.appendChild(pay); }
             box.appendChild(links);
           } else {
             box.appendChild(el('h4', null, 'Entering'));
