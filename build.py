@@ -445,7 +445,7 @@ def load_calendar():
             "regOpen": rec.get("registration opens"), "regClose": rec.get("registration closes"),
             "track": (rec.get("selection track") or "TBC"), "qual": rec.get("qualification needed"),
             "ekaDeadline": rec.get("eka entry and payment deadline"), "ekaFee": rec.get("fee payable to the eka"),
-            "ekaPay": rec.get("eka payment link"), "link": rec.get("event link"),
+            "ekaPay": rec.get("eka entry and payment link") or rec.get("eka payment link"), "link": rec.get("event link"),
         })
     events.sort(key=lambda e: e["start"])
     print(f"Calendar: {len(events)} events from {path.name}")
