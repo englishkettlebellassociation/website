@@ -429,3 +429,30 @@ details > *:not(summary) { margin-top: 0; }
 .kit-go { grid-column: 1 / -1; font-size: 0.9rem; color: var(--navy); text-decoration: underline; text-underline-offset: 0.18em; }
 .kit-soon > div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; background: var(--surface); border: 1px dashed var(--line); border-radius: 6px; padding: 0.9rem 1rem; }
 .kit-soon .kit-price { color: var(--steel); font-weight: 600; }
+
+/* Home headline on two lines: the welcome, then the ambition */
+.hero h1 { max-width: none; }
+.h1-line { display: block; }
+.h1-in { color: #5a6b7b; }
+
+/* Find your target tool */
+.target-tool { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1rem, 3vw, 1.75rem); }
+.target-steps { display: grid; gap: 0.9rem; }
+.target-step label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+.target-step select, .target-reps select {
+  width: 100%; font: 400 1rem var(--body); padding: 0.75rem 0.8rem; border: 2px solid var(--line); border-radius: 6px;
+  background: var(--surface); color: var(--ink);
+}
+.target-step select:focus { border-color: var(--navy); }
+.target-card { background: #0c3b5e; color: #fff; border-radius: 8px; padding: 1.25rem 1.4rem; position: sticky; top: 90px; }
+.target-label { margin: 0; font-weight: 600; color: #c3d3e0; }
+.target-value { margin: 0.2rem 0 0.5rem; font-family: var(--display); line-height: 1; }
+.target-num { font-size: clamp(3rem, 10vw, 4.5rem); font-weight: 700; }
+.target-unit { font-size: 1.5rem; font-weight: 700; }
+.target-basis, .target-note { color: #d6e2ec; font-size: 0.95rem; margin: 0.4rem 0 0; }
+.target-text { font-size: 1.15rem; margin: 0.4rem 0 0; }
+.target-reps { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.25); }
+.target-reps label { display: block; margin-bottom: 0.3rem; color: #d6e2ec; }
+.target-reps select { width: auto; background: #fff; color: #14202b; border-color: #fff; }
+.target-reps strong { font-size: 1.25rem; }
+@media (max-width: 820px) { .target-tool { grid-template-columns: 1fr; } .target-card { position: static; } }
