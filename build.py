@@ -100,6 +100,23 @@ def subnav_html(section, current_href):
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
+    if "{{targets_json}}" in body:
+        rows = load_targets()
+        keys = ["f", "s", "a", "l", "b", "w", "u", "n"]
+        lookup = {k: [] for k in keys}
+        index = {k: {} for k in keys}
+        packed = []
+        for r in rows:
+            item = []
+            for k in keys:
+                v = r[k]
+                if v not in index[k]:
+                    index[k][v] = len(lookup[k]); lookup[k].append(v)
+                item.append(index[k][v])
+            item.append(r["t"])
+            packed.append(item)
+        data = {"k": keys, "v": lookup, "r": packed}
+        body = body.replace("{{targets_json}}", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     if "{{clubs" in body:
         clubs = load_clubs()
         body = body.replace("{{clubs_json}}", json.dumps(clubs, ensure_ascii=False).replace("</", "<\\/"))
@@ -378,6 +395,79 @@ def club_cards(clubs):
             {f'<p class="club-links">{" · ".join(links)}</p>' if links else ''}
           </li>''')
     return '<ul class="club-list" id="club-list">\n' + "\n".join(out) + "\n</ul>"
+
+
+def bw_label(v):
+    """Make bodyweight categories read the same way everywhere: 'Up to 74kg', 'Over 87kg', '70–77kg'."""
+    s = re.sub(r"\s+", " ", str(v or "")).strip()
+    m = re.match(r"^(?:\+|over|Over)\s*(\d+(?:\.\d+)?)\s*kg$", s)
+    if m:
+        return f"Over {m.group(1)}kg"
+    m = re.match(r"^(?:Under|under|-)\s*(\d+(?:\.\d+)?)\s*kg$", s)
+    if m:
+        return f"Up to {m.group(1)}kg"
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*kg$", s)
+    if m:
+        return f"Up to {m.group(1)}kg"
+    if s == "Absolute":
+        return "Any bodyweight"
+    return s
+
+
+def load_targets():
+    """Read the qualification targets spreadsheet into a compact list for the 'Find your target' tool.
+    One row per federation / sex / category / lift / kettlebell / bodyweight."""
+    import decimal
+    path = SRC / "assets" / "docs" / "eka-qualification-targets-2026.xlsx"
+    if not path.exists():
+        print("WARNING: qualification targets spreadsheet not found")
+        return []
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "openpyxl"], check=False)
+        from openpyxl import load_workbook
+    ws = load_workbook(path, data_only=True)["All targets"]
+    rows = list(ws.iter_rows(values_only=True))
+    head = [str(h or "").strip().lower() for h in rows[0]]
+    out = []
+
+    def rhu(x):
+        return int(decimal.Decimal(str(x)).quantize(decimal.Decimal("1"), rounding=decimal.ROUND_HALF_UP))
+
+    for r in rows[1:]:
+        rec = dict(zip(head, r))
+        if not rec.get("federation"):
+            continue
+        sexes = ["Male", "Female"] if "&" in str(rec.get("sex") or "") else [rec.get("sex")]
+        ages = [a.strip() for a in str(rec.get("age group") or "").split(" / ") if a.strip()]
+        if len(ages) > 1:
+            ages = [a for a in ages if a != "Open"] or ages   # WKSF "Open" and "Elite" lead to the same targets
+        lift = str(rec.get("lift") or "").strip()
+        if rec.get("event type"):
+            lift = f'{lift} ({rec["event type"]})'
+        target = rec.get("target")
+        for sex in sexes:
+            for age in ages:
+                factor, note = 1, ""
+                m = re.search(r"\s*\((\d+)%\)$", age)
+                if m:
+                    factor = int(m.group(1)) / 100
+                    age = age[:m.start()].strip()
+                    note = f"{m.group(1)}% of the Veteran 2 target"
+                t = None
+                if target is not None:
+                    t = rhu(float(target) * factor) if factor != 1 else rhu(float(target))
+                out.append({
+                    "f": rec["federation"], "s": sex, "a": age, "l": lift,
+                    "b": str(rec.get("kettlebell") or "").strip(),
+                    "w": bw_label(rec.get("bodyweight")),
+                    "t": t, "u": rec.get("unit") or "",
+                    "n": "; ".join(x for x in (str(rec.get("basis") or "").strip(), note) if x),
+                })
+    print(f"Targets: {len(out)} combinations for the Find your target tool")
+    return out
 
 
 def coming_soon(section):
