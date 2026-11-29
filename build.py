@@ -228,6 +228,8 @@ def render(href, meta, body):
         document.body.classList.toggle('menu-open', open);
       }});
       document.getElementById('yr').textContent = new Date().getFullYear();
+      // Open a question when someone follows a link straight to it (e.g. membership.html#licence)
+      if (location.hash) {{ var q = document.getElementById(location.hash.slice(1)); if (q && q.tagName === 'DETAILS') q.open = true; }}
       // Photo rotators: show a different photo from each set on every visit
       document.querySelectorAll('[data-rotate]').forEach(function (fig) {{
         try {{
