@@ -1,0 +1,136 @@
+---
+title: Clubs
+lede: Find a kettlebell sport club or coach near you. Clubs welcome beginners as well as experienced lifters.
+description: Kettlebell sport clubs and coaches in England, on a map and in a list, so you can find the one nearest to you.
+section: clubs
+---
+    <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+    <section class="section">
+      <div class="wrap">
+        <form class="club-finder" id="club-finder" novalidate>
+          <label for="club-postcode">Find your nearest club</label>
+          <div class="club-finder-row">
+            <input id="club-postcode" name="postcode" type="text" inputmode="text" autocomplete="postal-code" placeholder="Your postcode, e.g. SO23 9LJ" aria-describedby="club-finder-note">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <button class="btn btn-outline" type="button" id="club-locate">Use my location</button>
+          </div>
+          <p class="club-finder-note" id="club-finder-note" role="status">Clubs are listed alphabetically until you search.</p>
+        </form>
+
+        <div class="club-layout">
+          <div class="club-map" id="club-map" role="region" aria-label="Map of clubs"></div>
+          {{clubs_list}}
+        </div>
+        <p class="small-print">Clubs at private venues are shown at their town or city. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap prose">
+        <h2>Run a club?</h2>
+        <p>If you coach kettlebell sport in England and would like your club listed here, or need to update your details, email <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a>.</p>
+      </div>
+    </section>
+
+    <script src="assets/vendor/leaflet/leaflet.js"></script>
+    <script>
+      (function () {
+        var clubs = {{clubs_json}};
+        var note = document.getElementById('club-finder-note');
+        var list = document.getElementById('club-list');
+        var markers = {};
+        var map = null;
+
+        // Map: OpenStreetMap tiles, red markers for clubs with a location
+        if (window.L) {
+          map = L.map('club-map', { scrollWheelZoom: false }).setView([52.8, -1.6], 6);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          }).addTo(map);
+          var pts = [];
+          clubs.forEach(function (c, i) {
+            if (c.lat == null || c.lng == null) return;
+            var m = L.circleMarker([c.lat, c.lng], { radius: 9, color: '#ffffff', weight: 2, fillColor: '#c8102e', fillOpacity: 1 }).addTo(map);
+            var link = document.createElement('a'); link.href = '#club-' + i; link.textContent = c.name;
+            var town = c.town ? '<br>' + c.town : '';
+            m.bindPopup('<strong>' + link.outerHTML + '</strong>' + town);
+            m.on('click', function () { highlight(i, false); });
+            markers[i] = m; pts.push([c.lat, c.lng]);
+          });
+          if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 9 });
+        }
+
+        function highlight(i, scroll) {
+          var el = document.getElementById('club-' + i);
+          if (!el) return;
+          list.querySelectorAll('.club').forEach(function (x) { x.classList.remove('is-selected'); });
+          el.classList.add('is-selected');
+          if (scroll) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        list.querySelectorAll('.club').forEach(function (el) {
+          el.addEventListener('click', function (ev) {
+            if (ev.target.closest('a')) return;
+            var i = +el.getAttribute('data-i');
+            if (map && markers[i]) { map.setView(markers[i].getLatLng(), 10); markers[i].openPopup(); }
+            highlight(i, false);
+          });
+        });
+
+        function miles(a, b) {
+          var R = 3958.8, r = Math.PI / 180;
+          var dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+          var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+          return 2 * R * Math.asin(Math.sqrt(h));
+        }
+
+        function sortFrom(here, label) {
+          var items = Array.prototype.slice.call(list.children);
+          items.forEach(function (el) {
+            var c = clubs[+el.getAttribute('data-i')], d = el.querySelector('.club-distance');
+            if (c.lat != null && c.lng != null) {
+              el._d = miles(here, [c.lat, c.lng]);
+              d.textContent = (el._d < 1 ? 'Under 1' : Math.round(el._d)) + ' miles';
+              d.hidden = false;
+            } else { el._d = Infinity; d.hidden = true; }
+          });
+          items.sort(function (a, b) { return a._d - b._d; }).forEach(function (el) { list.appendChild(el); });
+          var first = items[0] && clubs[+items[0].getAttribute('data-i')];
+          note.textContent = first ? 'Clubs sorted by distance from ' + label + '. Nearest: ' + first.name + '.' : 'No clubs found.';
+          if (map) {
+            if (window._you) map.removeLayer(window._you);
+            window._you = L.circleMarker(here, { radius: 7, color: '#0c3b5e', weight: 3, fillColor: '#ffffff', fillOpacity: 1 }).addTo(map).bindTooltip('You');
+            var near = items.filter(function (el) { return isFinite(el._d); }).slice(0, 3)
+              .map(function (el) { var c = clubs[+el.getAttribute('data-i')]; return [c.lat, c.lng]; });
+            map.fitBounds(near.concat([here]), { padding: [40, 40], maxZoom: 10 });
+          }
+        }
+
+        // Postcode search uses postcodes.io (free UK postcode lookup); only the postcode is sent
+        document.getElementById('club-finder').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var pc = document.getElementById('club-postcode').value.trim().toUpperCase();
+          if (!pc) { note.textContent = 'Enter a postcode to search.'; return; }
+          note.textContent = 'Looking up ' + pc + '…';
+          var compact = pc.replace(/\s+/g, '');
+          fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(compact))
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (j && j.status === 200 && j.result) return j.result;
+              var outcode = pc.split(/\s+/)[0].replace(/\d[A-Z]{2}$/, '');
+              return fetch('https://api.postcodes.io/outcodes/' + encodeURIComponent(outcode))
+                .then(function (r) { return r.json(); })
+                .then(function (k) { if (k && k.status === 200 && k.result) return k.result; throw new Error('not found'); });
+            })
+            .then(function (res) { sortFrom([res.latitude, res.longitude], pc); })
+            .catch(function () { note.textContent = 'We couldn’t find that postcode. Check it and try again.'; });
+        });
+
+        document.getElementById('club-locate').addEventListener('click', function () {
+          if (!navigator.geolocation) { note.textContent = 'Your browser can’t share your location. Try a postcode instead.'; return; }
+          note.textContent = 'Finding your location…';
+          navigator.geolocation.getCurrentPosition(function (p) {
+            sortFrom([p.coords.latitude, p.coords.longitude], 'your location');
+          }, function () { note.textContent = 'We couldn’t get your location. Try a postcode instead.'; }, { timeout: 10000 });
+        });
+      })();
+    </script>
