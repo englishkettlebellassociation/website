@@ -397,3 +397,35 @@ details > *:not(summary) { margin-top: 0; }
 }
 .leaflet-container { font: inherit; }
 .map-fallback { padding: 1.25rem; color: var(--steel); }
+
+/* Beginner-friendly competitions */
+.comp-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.comp-card { display: flex; gap: 1.25rem; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; }
+.comp-card img, .comp-text-logo { flex: none; width: 96px; height: 96px; object-fit: contain; background: #fff; border-radius: 6px; }
+.comp-text-logo { display: flex; align-items: center; justify-content: center; text-align: center; font: 700 1rem/1.1 var(--display); color: #0c3b5e; border: 1px solid #d9e0e6; padding: 0.5rem; }
+.comp-card h3 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+.comp-card p { margin-bottom: 0.5rem; }
+.comp-card p:last-child { margin-bottom: 0; }
+.comp-next { max-width: var(--measure); }
+.more-heading { margin-top: 2rem; }
+@media (max-width: 900px) { .comp-list { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .comp-card { flex-direction: column; } .comp-card img, .comp-text-logo { width: 80px; height: 80px; } }
+
+.routes-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1000px) { .routes-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .routes-4 { grid-template-columns: 1fr; } }
+
+/* Kit */
+.kit-group { margin: 1.75rem 0 0.75rem; }
+.kit-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; }
+.kit-item a {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; height: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #c8102e; border-radius: 6px;
+  padding: 0.9rem 1rem; text-decoration: none; color: var(--ink);
+}
+.kit-item a:hover { border-color: #c8102e; }
+.kit-name { font-weight: 600; }
+.kit-price { font-weight: 700; color: var(--red); }
+.kit-go { grid-column: 1 / -1; font-size: 0.9rem; color: var(--navy); text-decoration: underline; text-underline-offset: 0.18em; }
+.kit-soon > div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; background: var(--surface); border: 1px dashed var(--line); border-radius: 6px; padding: 0.9rem 1rem; }
+.kit-soon .kit-price { color: var(--steel); font-weight: 600; }
