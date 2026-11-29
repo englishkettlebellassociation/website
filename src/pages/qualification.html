@@ -4,30 +4,143 @@ lede: Selection is based entirely on verifiable performance data. There are no s
 description: How to qualify to represent England in kettlebell sport: qualifying standards, submissions, team selection and the season timeline.
 section: compete
 ---
-    <section class="section">
+    <section class="section" id="find-target">
       <div class="wrap">
         <h2>Find your qualification target</h2>
-        <p class="section-intro">Targets depend on the federation, lift, kettlebell, age group and bodyweight. Use whichever way suits you: both give the same targets.</p>
-        <div class="routes routes-2">
-          <div class="route">
-            <h3>Answer a few questions</h3>
-            <p>The EKA qualification form asks you a few questions, one step at a time, and shows just your target.</p>
-            <p><a class="btn btn-primary" href="https://forms.gle/HmRjAPFFJgcyuWm57">Open the qualification form</a></p>
-          </div>
-          <div class="route">
-            <h3>Look it up in the spreadsheet</h3>
-            <p>Every target in one Excel file, with filters to narrow it down and a calculator for IKMF points.</p>
-            <p><a class="btn btn-outline" href="assets/docs/eka-qualification-targets-2026.xlsx" download>Download the targets (Excel)</a></p>
-          </div>
+        <p class="section-intro">Answer a few questions and your target appears. Your age group is the age you will be at the end of the calendar year.</p>
+        <div class="target-tool" id="target-tool">
+          <div class="target-steps" id="target-steps"></div>
+          <div class="target-result" id="target-result" aria-live="polite"></div>
         </div>
+        <p class="small-print">Prefer to see everything at once? <a href="assets/docs/eka-qualification-targets-2026.xlsx" download>Download all targets as a spreadsheet</a>.</p>
       </div>
     </section>
+
+    <script>
+      (function () {
+        var D = {{targets_json}};
+        var rows = D.r.map(function (r) {
+          var o = {}; D.k.forEach(function (k, i) { o[k] = D.v[k][r[i]]; }); o.t = r[D.k.length]; return o;
+        });
+        var steps = [
+          { k: 'f', label: 'Federation' },
+          { k: 's', label: 'Sex' },
+          { k: 'a', label: 'Category or age group' },
+          { k: 'l', label: 'Lift' },
+          { k: 'b', label: 'Kettlebell' },
+          { k: 'w', label: 'Bodyweight category' }
+        ];
+        // IKMF coefficients (points = reps x coefficient) for marathon, half marathon and 12-minute snatch
+        var COEF = { 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.20, 26: 4.74, 28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.10, 38: 8.91, 40: 9.78 };
+        var chosen = {};
+        var stepsEl = document.getElementById('target-steps');
+        var resultEl = document.getElementById('target-result');
+
+        function ageRank(a) {
+          var s = a.toLowerCase();
+          var n = parseInt((a.match(/\d+/) || ['0'])[0], 10);
+          if (/para|disabled/.test(s)) return [6, 0];
+          if (/kids|junior|student|u16|u18|14-15|16-18/.test(s)) return [5, n];
+          if (/veteran|master/.test(s)) return [4, n];
+          if (/u23|19-22/.test(s)) return [3, 0];
+          if (/amateur/.test(s)) return [2, 0];
+          return [1, 0];
+        }
+        function optionsFor(k, list) {
+          var seen = [], out = [];
+          list.forEach(function (r) { if (seen.indexOf(r[k]) < 0) { seen.push(r[k]); out.push(r[k]); } });
+          if (k === 'f' || k === 's') out.sort();
+          if (k === 'a') out.sort(function (x, y) { var a = ageRank(x), b = ageRank(y); return a[0] - b[0] || a[1] - b[1]; });
+          return out;
+        }
+        function filtered(upto) {
+          return rows.filter(function (r) {
+            for (var i = 0; i < upto; i++) { var k = steps[i].k; if (chosen[k] !== undefined && r[k] !== chosen[k]) return false; }
+            return true;
+          });
+        }
+
+        function render() {
+          stepsEl.innerHTML = ''; resultEl.innerHTML = '';
+          var list = rows;
+          for (var i = 0; i < steps.length; i++) {
+            var st = steps[i];
+            var opts = optionsFor(st.k, list);
+            if (opts.length === 1 && opts[0] === '') { chosen[st.k] = ''; continue; }   // step not relevant here
+            if (opts.length === 1) chosen[st.k] = opts[0];
+            if (chosen[st.k] !== undefined && opts.indexOf(chosen[st.k]) < 0) delete chosen[st.k];
+            stepsEl.appendChild(makeSelect(st, opts, i));
+            if (chosen[st.k] === undefined) return;          // wait for this answer
+            list = list.filter(function (r) { return r[st.k] === chosen[st.k]; });
+          }
+          showResult(list);
+        }
+
+        function makeSelect(st, opts, i) {
+          var wrap = document.createElement('div'); wrap.className = 'target-step';
+          var id = 'target-' + st.k;
+          var lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = st.label;
+          var sel = document.createElement('select'); sel.id = id;
+          if (opts.length > 1) { var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose…'; sel.appendChild(o0); }
+          opts.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v || '—'; sel.appendChild(o); });
+          if (chosen[st.k] !== undefined) sel.value = chosen[st.k];
+          sel.addEventListener('change', function () {
+            for (var j = i; j < steps.length; j++) delete chosen[steps[j].k];
+            if (sel.value !== '') chosen[st.k] = sel.value;
+            render();
+            var next = stepsEl.querySelectorAll('select')[stepsEl.querySelectorAll('select').length - 1];
+            if (next && next !== sel && next.value === '') next.focus();
+          });
+          wrap.appendChild(lab); wrap.appendChild(sel);
+          return wrap;
+        }
+
+        function showResult(list) {
+          var r = list[0];
+          if (!r) return;
+          var box = document.createElement('div'); box.className = 'target-card';
+          if (r.t === null || r.t === undefined) {
+            box.innerHTML = '<p class="target-label">Your qualification standard</p><p class="target-text"></p>';
+            box.querySelector('.target-text').textContent = r.n || 'See the qualification policy.';
+          } else {
+            var unit = r.u === 'points' ? 'points' : 'reps';
+            box.innerHTML = '<p class="target-label">Your qualification target</p><p class="target-value"><span class="target-num"></span> <span class="target-unit"></span></p><p class="target-basis"></p>';
+            box.querySelector('.target-num').textContent = r.t;
+            box.querySelector('.target-unit').textContent = unit;
+            box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (r.n ? ' — ' + r.n : '');
+            if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b));
+            if (/biathlon/i.test(r.l)) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
+            if (/pentathlon/i.test(r.l)) addNote(box, 'Pentathlon points depend on reps and kettlebell weight, using the IKMF pentathlon scoring.');
+          }
+          resultEl.appendChild(box);
+        }
+        function addNote(box, text) { var p = document.createElement('p'); p.className = 'target-note'; p.textContent = text; box.appendChild(p); }
+
+        function pointsHelper(points, bell) {
+          var d = document.createElement('div'); d.className = 'target-reps';
+          var lab = document.createElement('label'); lab.htmlFor = 'target-bell'; lab.textContent = 'Reps needed with a';
+          var sel = document.createElement('select'); sel.id = 'target-bell';
+          var preset = parseInt((bell.match(/(\d+)kg/) || [0, 0])[1], 10);
+          Object.keys(COEF).forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = kg + 'kg kettlebell'; sel.appendChild(o); });
+          sel.value = COEF[preset] ? String(preset) : '24';
+          var out = document.createElement('strong');
+          function calc() { out.textContent = Math.ceil(points / COEF[sel.value]) + ' reps'; }
+          sel.addEventListener('change', calc); calc();
+          d.appendChild(lab); d.appendChild(sel); d.appendChild(document.createTextNode(': ')); d.appendChild(out);
+          var p = document.createElement('p'); p.className = 'target-note'; p.textContent = 'IKMF scores are reps × the coefficient for your kettlebell. With two kettlebells, use the weight of one.';
+          d.appendChild(p);
+          return d;
+        }
+
+        render();
+      })();
+    </script>
 
     <section class="section">
       <div class="wrap split">
         <div>
           <h2>Qualifying standards</h2>
-          <p class="prose">Every lift has a rep target (or a points target for some IKMF events). Targets slide with your age group, bodyweight category and kettlebell: lighter lifters and older age groups need fewer reps. Your age group is the age you will be at the end of the calendar year. This is a summary; your exact target is in the form or spreadsheet.</p>
+          <p class="prose">Every lift has a rep target (or a points target for some IKMF events). Targets slide with your age group, bodyweight category and kettlebell: lighter lifters and older age groups need fewer reps. This is a summary; use the tool above to find your exact target.</p>
           <div class="table-scroll">
             <table class="facts">
               <tr><th scope="row">Open / Pro</th><td>The full targets, on the standard competition kettlebell</td></tr>
