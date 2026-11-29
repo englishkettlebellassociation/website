@@ -250,43 +250,120 @@ def open_in_new_tab(page):
                   page, flags=re.S)
 
 
+UK_BOUNDS = (49.8, 60.9, -8.7, 1.8)   # lat min, lat max, lng min, lng max
+
+
+def in_uk(lat, lng):
+    return lat is not None and lng is not None and UK_BOUNDS[0] <= lat <= UK_BOUNDS[1] and UK_BOUNDS[2] <= lng <= UK_BOUNDS[3]
+
+
+def geocode(postcode, town_only):
+    """Look up a postcode with postcodes.io (free, no key). Town-only clubs get the centre of
+    their postcode district (e.g. SO22), so a private or home venue isn't pinpointed."""
+    import urllib.request, urllib.parse
+    pc = re.sub(r"\s+", "", str(postcode)).upper()
+    if len(pc) < 2:
+        return None
+    outcode = pc[:-3] if len(pc) > 4 else pc
+    url = ("https://api.postcodes.io/outcodes/" + urllib.parse.quote(outcode)) if town_only \
+        else ("https://api.postcodes.io/postcodes/" + urllib.parse.quote(pc))
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            res = json.load(r).get("result") or {}
+        if res.get("latitude") is not None:
+            return float(res["latitude"]), float(res["longitude"])
+    except Exception as ex:
+        print(f"  postcode lookup failed for {postcode}: {ex}")
+    return None
+
+
+def find_clubs_file():
+    """data/clubs.xlsx, matched without worrying about capital letters (Clubs.xlsx, EKA_clubs.xlsx...)."""
+    folder = ROOT / "data"
+    if not folder.exists():
+        return None
+    for p in sorted(folder.iterdir()):
+        if p.suffix.lower() == ".xlsx" and "club" in p.name.lower() and not p.name.startswith("~$"):
+            return p
+    return None
+
+
 def load_clubs():
-    """Read data/clubs.xlsx (one row per club) and return the clubs to show on the website."""
-    path = ROOT / "data" / "clubs.xlsx"
-    if not path.exists():
+    """Read the clubs spreadsheet and return the clubs to show on the website."""
+    path = find_clubs_file()
+    if not path:
+        print("WARNING: no clubs spreadsheet found in data/ - the Clubs page will be empty")
         return []
-    from openpyxl import load_workbook
-    ws = load_workbook(path, data_only=True)["Clubs"]
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "openpyxl"], check=False)
+        from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True)
+    ws = next((s for s in wb.worksheets if s.title.strip().lower() == "clubs"), wb.worksheets[0])
     rows = list(ws.iter_rows(values_only=True))
-    head = [str(h).strip() if h else "" for h in rows[0]]
+    head = [str(h).strip().lower() if h else "" for h in rows[0]]
+
+    def num(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
     clubs = []
     for r in rows[1:]:
-        rec = {h: (None if v is None or str(v).strip() in ("", "TBC") else v) for h, v in zip(head, r)}
-        if not rec.get("Club name") or str(rec.get("Show on website") or "").lower() != "yes":
+        rec = {h: (None if v is None or str(v).strip().upper() in ("", "TBC") else (v.strip() if isinstance(v, str) else v))
+               for h, v in zip(head, r)}
+        name = rec.get("club name")
+        if not name or str(rec.get("show on website") or "").strip().lower() not in ("yes", "y", "true"):
             continue
-        def num(v):
-            try:
-                return float(v)
-            except (TypeError, ValueError):
-                return None
+        town_only = str(rec.get("map location") or "").strip().lower() != "exact"
+        lat, lng = None, None
+        if rec.get("postcode"):
+            found = geocode(rec["postcode"], town_only)
+            if found:
+                lat, lng = found
+        if lat is None:
+            lat, lng = num(rec.get("latitude")), num(rec.get("longitude"))
+            if lat is not None and lng is not None and not in_uk(lat, lng) and in_uk(lat, -lng):
+                print(f"  {name}: longitude {lng} looks like it is missing a minus sign - using {-lng}")
+                lng = -lng
+            if not in_uk(lat, lng):
+                if lat is not None or lng is not None:
+                    print(f"  {name}: location {lat}, {lng} is outside the UK - not shown on the map")
+                lat, lng = None, None
+        if lat is None:
+            print(f"  {name}: no map location (add a postcode, or latitude and longitude)")
         clubs.append({
-            "name": str(rec["Club name"]).strip(),
-            "town": rec.get("Town or city"), "county": rec.get("County"),
-            "venue": rec.get("Venue / address") if rec.get("Map location") == "Exact" else None,
-            "postcode": rec.get("Postcode") if rec.get("Map location") == "Exact" else None,
-            "lat": num(rec.get("Latitude")), "lng": num(rec.get("Longitude")),
-            "website": rec.get("Website"), "email": rec.get("Email"), "social": rec.get("Facebook / Instagram"),
-            "coaches": rec.get("Coaches"), "summary": rec.get("Summary of offering"),
-            "sessions": rec.get("Session times"), "juniors": rec.get("Juniors welcome"),
+            "name": str(name),
+            "town": rec.get("town or city"), "county": rec.get("county"),
+            "venue": None if town_only else rec.get("venue / address"),
+            "postcode": None if town_only else (str(rec["postcode"]).upper() if rec.get("postcode") else None),
+            "lat": lat, "lng": lng,
+            "website": rec.get("website"), "email": rec.get("email"), "social": rec.get("facebook / instagram"),
+            "coaches": rec.get("coaches"), "summary": rec.get("summary of offering"),
+            "sessions": rec.get("session times"), "juniors": rec.get("juniors welcome"),
         })
     clubs.sort(key=lambda c: c["name"].lower())
+    print(f"Clubs: {len(clubs)} listed from {path.name}, {sum(c['lat'] is not None for c in clubs)} on the map")
     return clubs
 
 
 def club_cards(clubs):
     out = []
     for i, c in enumerate(clubs):
-        place = ", ".join(str(x) for x in (c["venue"], c["town"], c["county"], c["postcode"]) if x)
+        # build "venue, town, county, postcode" without repeating anything already in the venue text
+        parts = []
+        for x in (c["venue"], c["town"], c["county"], c["postcode"]):
+            if not x:
+                continue
+            for bit in str(x).split(","):
+                bit = bit.strip()
+                if bit and bit.lower() not in ("united kingdom", "uk", "england") and \
+                        bit.lower() not in [p.lower() for p in parts]:
+                    parts.append(bit)
+        place = ", ".join(parts)
         rows = []
         if c["coaches"]: rows.append(f'<p class="club-meta"><strong>Coaches:</strong> {e(str(c["coaches"]))}</p>')
         if c["sessions"]: rows.append(f'<p class="club-meta"><strong>Sessions:</strong> {e(str(c["sessions"]))}</p>')

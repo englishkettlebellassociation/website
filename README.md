@@ -60,3 +60,10 @@ Wolverson 16 kg GS bell. Reuse it rather than drawing a new one.
 
 Confirm that people shown are happy to appear, and avoid photos of under-18s unless a
 parent or guardian has consented in line with the safeguarding policy.
+
+## Clubs
+
+The Clubs page is built from the spreadsheet in `data/` (any .xlsx with "club" in its name).
+Each club's map position comes from its postcode (looked up with postcodes.io when the site
+builds). "Town only" clubs are placed at the centre of their postcode district. The build log
+in the Actions tab lists any club that couldn't be placed on the map.
