@@ -456,3 +456,15 @@ details > *:not(summary) { margin-top: 0; }
 .target-reps select { width: auto; background: #fff; color: #14202b; border-color: #fff; }
 .target-reps strong { font-size: 1.25rem; }
 @media (max-width: 820px) { .target-tool { grid-template-columns: 1fr; } .target-card { position: static; } }
+
+.target-warn { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: #fff3f4; color: #8a0a1f; border-radius: 6px; font-weight: 600; font-size: 0.95rem; }
+.target-reps strong.is-over { text-decoration: line-through; opacity: 0.7; }
+.target-table { margin-top: 0.8rem; }
+.target-table summary { cursor: pointer; color: #fff; text-decoration: underline; text-underline-offset: 0.18em; padding: 0.3rem 0; }
+.target-table table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.95rem; }
+.target-table th, .target-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.target-table th { color: #c3d3e0; font-weight: 600; }
+.target-table tr.is-over td { color: #9fb2c3; }
+.target-table tr.is-over span { font-size: 0.85rem; }
+.target-table[open] summary, .target-table summary:hover { color: #fff; }
+.target-table { border-bottom: 0; max-width: none; }
