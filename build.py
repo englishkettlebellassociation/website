@@ -182,7 +182,7 @@ def render(href, meta, body):
           <li><a href="https://www.ikmf-world.com/">IKMF</a></li>
           <li><a href="https://giri-iukl.com/">IUKL</a></li>
           <li><a href="https://wksf.site/">WKSF</a></li>
-          <li><a href="https://www.facebook.com/GrassrootsKettlebells">Grassroots Kettlebells</a></li>
+          <li><a href="https://www.facebook.com/GrassrootsKettlebells">Grassroots League</a></li>
           <li><a href="https://www.facebook.com/groups/TOKCC/">Online Kettlebell Challenge Cup</a></li>
           <li><a href="https://wolverson-fitness.co.uk/">Wolverson Fitness</a></li>
         </ul>
@@ -195,7 +195,7 @@ def render(href, meta, body):
         </ul>
       </div>
     </div>
-    <div class="wrap"><p class="small">&copy; <span id="yr">2026</span> English Kettlebell Association. This is the EKA’s only official website.</p></div>
+    <div class="wrap"><p class="small">&copy; <span id="yr">2026</span> English Kettlebell Association. This is the EKA’s only official website.<br>Most photos by Del Wilson Photography, used with thanks.</p></div>
   </footer>
 
   <script>
@@ -214,10 +214,8 @@ def render(href, meta, body):
         try {{
           var set = JSON.parse(fig.getAttribute('data-rotate'));
           var p = set[Math.floor(Math.random() * set.length)];
-          var img = fig.querySelector('img'), cap = fig.querySelector('figcaption');
+          var img = fig.querySelector('img');
           img.src = p.src; img.alt = p.alt; img.style.objectPosition = p.pos || '';
-          cap.textContent = p.caption;
-          if (p.credit) {{ var c = document.createElement('span'); c.className = 'credit'; c.textContent = ' ' + p.credit; cap.appendChild(c); }}
         }} catch (e) {{}}
       }});
       // On a phone, scroll the section tabs so the current page's tab is in view
