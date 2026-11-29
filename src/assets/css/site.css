@@ -488,3 +488,51 @@ details > *:not(summary) { margin-top: 0; }
 @media (max-width: 420px) { .penta-table { font-size: 0.85rem; } .penta-table select, .penta-table input { min-width: 3.6rem; } }
 
 .target-num, .penta-pts, .penta-table input, .target-table td { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Competition calendar */
+.cal-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.cal-filter { font: 600 0.95rem var(--body); padding: 0.5rem 0.9rem; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.cal-filter.is-on { background: #0c3b5e; border-color: #0c3b5e; color: #fff; }
+.event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.event-month-head { font: 700 1.3rem var(--display); margin-top: 0.75rem; }
+.event { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; }
+.event[hidden] { display: none; }
+.event-date { background: #0c3b5e; color: #fff; border-radius: 6px; text-align: center; padding: 0.8rem 0.4rem; align-self: start; }
+.event-day { display: block; font: 700 1.6rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+.event-month { display: block; font-size: 0.9rem; color: #d6e2ec; margin-top: 0.2rem; }
+.event h3 { margin: 0.2rem 0 0.3rem; font-size: 1.3rem; }
+.event-tags { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag { font: 600 0.8rem var(--body); padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--steel); }
+.tag-england { background: #c8102e; border-color: #c8102e; color: #fff; }
+.tag-status { border-color: #c8102e; color: var(--red); }
+.event-place { color: var(--steel); margin-bottom: 0.5rem; }
+.event-entry { border-left: 4px solid #c8102e; background: var(--chalk); padding: 0.75rem 1rem; border-radius: 4px; margin: 0.75rem 0; }
+.event-entry h4 { margin: 0 0 0.4rem; font-size: 1rem; }
+.event-entry ul { margin: 0 0 0.5rem; padding-left: 1.1rem; }
+.event-entry li { margin-bottom: 0.25rem; }
+.event-entry li.is-soon strong { color: var(--red); }
+.event-entry li.is-past { color: var(--steel); text-decoration: line-through; }
+.event-entry-links { margin: 0.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.event-fees { font-size: 0.95rem; margin: 0.4rem 0 0; }
+.event-links { margin: 0; font-size: 0.95rem; }
+.past-events { margin-top: 2rem; max-width: none; }
+.past-events .event { opacity: 0.8; }
+@media (max-width: 600px) { .event { grid-template-columns: 1fr; } .event-date { display: flex; gap: 0.5rem; align-items: baseline; justify-content: flex-start; padding: 0.5rem 0.8rem; } .event-month { margin: 0; } }
+
+/* Home: coming up */
+.coming-up[hidden] { display: none; }
+.coming-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+.coming-head h2 { margin: 0; }
+.coming-head a { font-weight: 600; }
+.up-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.up-item a { display: flex; gap: 1rem; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; text-decoration: none; color: var(--ink); }
+.up-item a:hover { border-color: #c8102e; }
+.up-date { flex: none; width: 4.8rem; background: #0c3b5e; color: #fff; border-radius: 6px; text-align: center; padding: 0.6rem 0.3rem; align-self: start; }
+.up-day { display: block; font: 700 1.35rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+.up-month { display: block; font-size: 0.8rem; color: #d6e2ec; margin-top: 0.15rem; }
+.up-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.up-name { font: 700 1.1rem/1.25 var(--display); }
+.up-place { color: var(--steel); font-size: 0.95rem; }
+.up-deadline { font-size: 0.9rem; font-weight: 600; }
+.up-deadline.is-soon { color: var(--red); }
+.event.is-target { border-color: #c8102e; box-shadow: 0 0 0 2px #c8102e; }
