@@ -41,8 +41,11 @@ section: clubs
         var markers = {};
         var map = null;
 
+        if (!clubs.length) note.textContent = 'The club list isn’t available at the moment. Please try again later.';
         // Map: OpenStreetMap tiles, red markers for clubs with a location
-        if (window.L) {
+        if (!window.L) {
+          document.getElementById('club-map').innerHTML = '<p class="map-fallback">The map couldn’t load. All clubs are listed below.</p>';
+        } else {
           map = L.map('club-map', { scrollWheelZoom: false }).setView([52.8, -1.6], 6);
           L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
