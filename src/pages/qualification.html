@@ -103,13 +103,20 @@ section: compete
             box.innerHTML = '<p class="target-label">Your qualification standard</p><p class="target-text"></p>';
             box.querySelector('.target-text').textContent = r.n || 'See the qualification policy.';
           } else {
-            var unit = r.u === 'points' ? 'points' : 'reps';
-            box.innerHTML = '<p class="target-label">Your qualification target</p><p class="target-value"><span class="target-num"></span> <span class="target-unit"></span></p><p class="target-basis"></p>';
-            box.querySelector('.target-num').textContent = r.t;
-            box.querySelector('.target-unit').textContent = unit;
-            box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (r.n ? ' — ' + r.n : '');
+            var unit = r.u === 'points' ? 'points' : r.u === 'minutes' ? 'minutes' : 'reps';
+            var timed = unit === 'minutes';   // controlled lifting for half the competition set, no rep target
+            box.innerHTML = '<p class="target-label"></p><p class="target-value"><span class="target-num"></span> <span class="target-unit"></span></p><p class="target-basis"></p>';
+            box.querySelector('.target-label').textContent = timed ? 'Your qualification standard' : 'Your qualification target';
+            box.querySelector('.target-num').textContent = timed ? String(r.t).replace(/\.5$/, '½') : r.t;
+            box.querySelector('.target-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : unit;
+            // For timed standards the note below says what to do, so keep only any extra detail (e.g. kettlebell options)
+            var basis = timed ? (r.n || '').replace(/^Controlled lifting for half the competition set duration( \([^)]*\))?\.?\s*/, '') : r.n;
+            box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (basis ? ' — ' + basis : '');
+            if (timed) addNote(box, /biathlon/i.test(r.l)
+              ? 'Lift safely and with control for ' + String(r.t).replace(/\.5$/, '½') + ' minutes of each lift. There is no rep target.'
+              : 'Lift safely and with control for ' + String(r.t).replace(/\.5$/, '½') + ' minutes, half the competition set. There is no rep target.');
             if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b, r.l));
-            if (/biathlon/i.test(r.l)) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
+            if (/biathlon/i.test(r.l) && !timed) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
             if (/pentathlon/i.test(r.l) && unit === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
           }
           resultEl.appendChild(box);
@@ -308,15 +315,15 @@ section: compete
           <div class="table-scroll">
             <table class="facts">
               <tr><th scope="row">Open / Pro</th><td>The full targets, on the standard competition kettlebell</td></tr>
-              <tr><th scope="row">Amateur</th><td>Lower targets on a lighter kettlebell (men 24kg, women 16kg)</td></tr>
+              <tr><th scope="row">Amateur</th><td>Lower targets on a lighter kettlebell (men 24kg, women 16kg). 30-minute lifts use the IKMF Veteran 1 rank, a step easier than Open / Pro.</td></tr>
               <tr><th scope="row">Under 23</th><td>Reduced targets</td></tr>
-              <tr><th scope="row">Veterans</th><td>Targets reduce with each age group, and older age groups use lighter kettlebells. IKMF Veteran 3 and 4: 90% and 80% of the Veteran 2 target.</td></tr>
-              <tr><th scope="row">IKMF World Games</th><td>75% of IKMF National Rank for Games lifts, Games doubles and the 12-minute snatch (67.5% for Veteran 2 single-kettlebell lifts)</td></tr>
+              <tr><th scope="row">Veterans</th><td>Targets reduce with each age group, and older age groups use lighter kettlebells. Where an age group moves to a lighter kettlebell, the 30-minute rep targets stay the same as the age group above. IKMF Veteran 3 and 4: 90% and 80% of the Veteran 2 target.</td></tr>
+              <tr><th scope="row">IKMF World Games</th><td>80% of IKMF National Rank for Games lifts, Games doubles and the 12-minute snatch (72% for Veteran 2 single-kettlebell lifts). IKMF’s ranks for these newer lifts are uneven between bodyweight classes and hard on heavyweights, so the full rank isn’t used.</td></tr>
               <tr><th scope="row">IKMF half marathon, marathon and pentathlon</th><td>IKMF National Rank</td></tr>
-              <tr><th scope="row">Juniors (under 19)</th><td>Controlled lifting for half the competition set: 5 minutes for a 10-minute set, 6 for 12 minutes, 15 for 30 minutes</td></tr>
+              <tr><th scope="row">Juniors (under 19)</th><td>Controlled lifting for half the competition set: 5 minutes for a 10-minute set, 6 for 12 minutes, 7½ for 15 minutes (IKMF Kids 1), 15 for 30 minutes</td></tr>
               <tr><th scope="row">Students (WKSF)</th><td>75 reps in the 10-minute snatch, any bodyweight</td></tr>
               <tr><th scope="row">Para-athletes</th><td>WKSF: 10 reps long cycle or 20 reps jerk or snatch. IUKL and IKMF: agreed individually with the EKA.</td></tr>
-              <tr><th scope="row">IUKL World Grand Prix and European Games</th><td>Controlled lifting for half the competition set</td></tr>
+              <tr><th scope="row">IUKL World Grand Prix and European Games</th><td>Controlled lifting for half the competition set: 5 minutes for a 10-minute lift, 15 minutes for a 30-minute lift. No rep target.</td></tr>
               <tr><th scope="row">New lifts with no published target</th><td>5 minutes of safe, consistent lifting witnessed by an EKA judge</td></tr>
             </table>
           </div>
