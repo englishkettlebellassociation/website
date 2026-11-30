@@ -541,7 +541,7 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC / "assets", OUT / "assets")
-    for f in ("favicon.png", "apple-touch-icon.png", "CNAME"):
+    for f in ("favicon.png", "apple-touch-icon.png", "CNAME", "googleb0145aa1e2ef999.html"):
         if (SRC / f).exists():
             shutil.copy(SRC / f, OUT / f)
     (OUT / ".nojekyll").touch()
