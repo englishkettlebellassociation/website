@@ -150,6 +150,7 @@ def render(href, meta, body):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(title)}</title>
+  <meta name="google-site-verification" content="7sBmbyAP_0UXdQGi2bc2g3AXxcszT0C58m7RP-GwuXo">
   <meta name="description" content="{e(meta.get("description", ""))}">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
