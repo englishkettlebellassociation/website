@@ -474,7 +474,7 @@ def load_targets():
     """Read the qualification targets spreadsheet into a compact list for the 'Find your target' tool.
     One row per federation / sex / category / lift / kettlebell / bodyweight."""
     import decimal
-    path = SRC / "assets" / "docs" / "eka-qualification-targets-2026.xlsx"
+    path = SRC / "assets" / "docs" / "eka-qualification-targets.xlsx"
     if not path.exists():
         print("WARNING: qualification targets spreadsheet not found")
         return []
