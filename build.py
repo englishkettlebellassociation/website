@@ -514,7 +514,11 @@ def load_targets():
                     note = f"{m.group(1)}% of the Veteran 2 target"
                 t = None
                 if target is not None:
-                    t = rhu(float(target) * factor) if factor != 1 else rhu(float(target))
+                    if str(rec.get("unit") or "") == "minutes":
+                        t = float(target)                  # time standards can be half minutes (7.5)
+                        t = int(t) if t.is_integer() else t
+                    else:
+                        t = rhu(float(target) * factor) if factor != 1 else rhu(float(target))
                 out.append({
                     "f": rec["federation"], "s": sex, "a": age, "l": lift,
                     "b": str(rec.get("kettlebell") or "").strip(),
