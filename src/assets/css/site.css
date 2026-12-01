@@ -582,3 +582,17 @@ details > *:not(summary) { margin-top: 0; }
 .finder input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .finder input[type="number"]::-webkit-inner-spin-button, .finder input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .finder-tag.is-down { background: #e1f1f4; color: #0d4f5c; }
+/* Competition kettlebell colours */
+.kb-chip { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); font-weight: 700; font-size: 0.9em; line-height: 1.5; background: var(--chalk); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.kb-8 { background: #f48fb1; color: #3a0d1f; border-color: #f48fb1; }
+.kb-12 { background: #1e64c8; color: #fff; border-color: #1e64c8; }
+.kb-16 { background: #f5d000; color: #2b2400; border-color: #e0be00; }
+.kb-20 { background: #7b3fa8; color: #fff; border-color: #7b3fa8; }
+.kb-24 { background: #1f8a3b; color: #fff; border-color: #1f8a3b; }
+.kb-28 { background: #f08a00; color: #2b1600; border-color: #f08a00; }
+.kb-32 { background: #c8102e; color: #fff; border-color: #c8102e; }
+.kb-36 { background: #6b7280; color: #fff; border-color: #6b7280; }
+.kb-40 { background: #fff; color: #14202b; border-color: #9aa5b1; }
+.kb-44 { background: linear-gradient(135deg, #e3e6ea, #b5bac1); color: #14202b; border-color: #9aa5b1; }
+.kb-48 { background: linear-gradient(135deg, #e6c55a, #b8901c); color: #2b2000; border-color: #b8901c; }
+.tl-sub .kb-chip { font-size: 0.85em; padding: 0 0.4rem; }
