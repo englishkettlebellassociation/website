@@ -596,3 +596,7 @@ details > *:not(summary) { margin-top: 0; }
 .kb-44 { background: linear-gradient(135deg, #e3e6ea, #b5bac1); color: #14202b; border-color: #9aa5b1; }
 .kb-48 { background: linear-gradient(135deg, #e6c55a, #b8901c); color: #2b2000; border-color: #b8901c; }
 .tl-sub .kb-chip { font-size: 0.85em; padding: 0 0.4rem; }
+.tl.is-impossible .tl-num, .tl.is-impossible .tl-unit { opacity: 0.45; }
+.tl-sub.is-over { color: var(--red); font-weight: 600; }
+.tl-warn { grid-column: 1 / -1; margin: 0.2rem 0 0; padding: 0.5rem 0.7rem; border-radius: 6px; background: #fff3f4; color: #8a0a1f; font-size: 0.9rem; font-weight: 600; }
+.tl-warn .kb-chip { font-size: 0.85em; }
