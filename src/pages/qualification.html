@@ -218,6 +218,7 @@ section: compete
         function cap1(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
         function liftLine(r, kb) {
           var li = document.createElement('li'); li.className = 'tl';
+          var warnLine = null;
           var main = document.createElement('div'); main.className = 'tl-main';
           var name = document.createElement('span'); name.className = 'tl-lift'; name.textContent = family(r.l);
           var meta = document.createElement('span'); meta.className = 'tl-meta';
@@ -232,10 +233,31 @@ section: compete
             tgt.querySelector('.tl-num').textContent = timed ? fmtMin(r.t) : r.t;
             tgt.querySelector('.tl-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : pts ? 'points' : 'reps';
             var k = kbNum(kb);
-            if (pts && r.b === '' && k && COEF[k] && !/pentathlon/i.test(r.l)) {
+            if (pts && r.b === '' && !/pentathlon/i.test(r.l)) {
+              // Sense check: IKMF caps the reps that count in half marathon and marathon sets,
+              // so a light kettlebell may not be able to reach the points target at all.
+              var cap = repCap(r.l), lightest = null;
+              Object.keys(COEF).map(Number).sort(function (x, y) { return x - y; }).some(function (kg) {
+                if (!cap || Math.ceil(r.t / COEF[kg]) <= cap.max) { lightest = kg; return true; } return false;
+              });
               var sub = document.createElement('span'); sub.className = 'tl-sub';
-              sub.textContent = Math.ceil(r.t / COEF[k]) + ' reps on '; sub.appendChild(kbChip(kb));
-              tgt.appendChild(sub);
+              if (k && COEF[k]) {
+                var reps = Math.ceil(r.t / COEF[k]);
+                if (cap && reps > cap.max) {
+                  li.classList.add('is-impossible');
+                  sub.classList.add('is-over');
+                  sub.appendChild(document.createTextNode('Above max pace on ')); sub.appendChild(kbChip(kb));
+                  warnLine = document.createElement('p'); warnLine.className = 'tl-warn';
+                  warnLine.appendChild(document.createTextNode('On ' + kb.replace(/^2x/, '2 × ') + ' you’d need ' + reps + ' reps, which forces you above IKMF’s maximum pace of ' + cap.rpm + ' a minute (' + cap.max + ' reps in ' + cap.mins + ' minutes). Reps above the maximum don’t count. ' +
+                    (lightest ? 'Use ' : 'No kettlebell weight reaches this target.')));
+                  if (lightest) { warnLine.appendChild(kbChip(lightest + 'kg')); warnLine.appendChild(document.createTextNode(' or heavier.')); }
+                } else {
+                  sub.appendChild(document.createTextNode(reps + ' reps on ')); sub.appendChild(kbChip(kb));
+                }
+              } else if (cap && lightest && lightest > 8) {
+                sub.appendChild(document.createTextNode('Needs ')); sub.appendChild(kbChip(lightest + 'kg')); sub.appendChild(document.createTextNode(' or heavier'));
+              }
+              if (sub.childNodes.length) tgt.appendChild(sub);
             }
           }
           var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tl-info';
@@ -250,7 +272,9 @@ section: compete
             btn.setAttribute('aria-expanded', String(open)); panel.hidden = !open;
             if (open && !built) { buildPanel(panel, r, kb); built = true; }
           });
-          li.appendChild(main); li.appendChild(tgt); li.appendChild(btn); li.appendChild(panel);
+          li.appendChild(main); li.appendChild(tgt); li.appendChild(btn);
+          if (warnLine) li.appendChild(warnLine);
+          li.appendChild(panel);
           return li;
         }
         function buildPanel(box, r, kb) {
@@ -325,6 +349,8 @@ section: compete
             });
             sec.appendChild(grid); el.results.appendChild(sec);
           });
+          var bad = el.results.querySelectorAll('.tl.is-impossible').length;
+          if (bad) el.summary.textContent += ' ' + (bad === 1 ? 'One target' : bad + ' targets') + ' would force you above IKMF’s maximum pace on ' + kb.replace(/^2x/, '2 × ') + ': see the red notes.';
         }
 
         ['sex', 'born', 'bw', 'year', 'student', 'para', 'lift', 'fed', 'kb'].forEach(function (k) {
