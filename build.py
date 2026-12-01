@@ -104,7 +104,7 @@ def render(href, meta, body):
         body = body.replace("{{calendar_json}}", json.dumps(load_calendar(), ensure_ascii=False).replace("</", "<\\/"))
     if "{{targets_json}}" in body:
         rows = load_targets()
-        keys = ["f", "s", "a", "l", "b", "w", "u", "n"]
+        keys = ["f", "s", "a", "l", "e", "b", "w", "u", "n"]
         lookup = {k: [] for k in keys}
         index = {k: {} for k in keys}
         packed = []
@@ -501,8 +501,6 @@ def load_targets():
         if len(ages) > 1:
             ages = [a for a in ages if a != "Open"] or ages   # WKSF "Open" and "Elite" lead to the same targets
         lift = str(rec.get("lift") or "").strip()
-        if rec.get("event type"):
-            lift = f'{lift} ({rec["event type"]})'
         target = rec.get("target")
         for sex in sexes:
             for age in ages:
@@ -520,7 +518,7 @@ def load_targets():
                     else:
                         t = rhu(float(target) * factor) if factor != 1 else rhu(float(target))
                 out.append({
-                    "f": rec["federation"], "s": sex, "a": age, "l": lift,
+                    "f": rec["federation"], "s": sex, "a": age, "l": lift, "e": rec.get("event type") or "",
                     "b": str(rec.get("kettlebell") or "").strip(),
                     "w": bw_label(rec.get("bodyweight")),
                     "t": t, "u": rec.get("unit") or "",
