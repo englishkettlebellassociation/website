@@ -7,12 +7,37 @@ section: compete
     <section class="section" id="find-target">
       <div class="wrap">
         <h2>Find your qualification target</h2>
-        <p class="section-intro">Answer a few questions and your target appears. Your age group is the age you will be at the end of the calendar year.</p>
-        <div class="target-tool" id="target-tool">
-          <div class="target-steps" id="target-steps"></div>
-          <div class="target-result" id="target-result" aria-live="polite"></div>
-        </div>
-        <p class="small-print">Prefer to see everything at once? <a href="assets/docs/eka-qualification-targets.xlsx" download>Download all targets as a spreadsheet</a>.</p>
+        <p class="section-intro">Tell us about you and what you want to lift. You’ll see every category you can enter, in every federation, with its target.</p>
+        <form class="finder" id="finder" onsubmit="return false" novalidate>
+          <fieldset>
+            <legend>About you</legend>
+            <div class="finder-row">
+              <div class="finder-field"><label for="fd-sex">Sex</label>
+                <select id="fd-sex"><option value="">Choose…</option><option>Female</option><option>Male</option></select></div>
+              <div class="finder-field"><label for="fd-born">Year of birth</label>
+                <input id="fd-born" type="number" inputmode="numeric" min="1920" max="2025" placeholder="e.g. 1985"></div>
+              <div class="finder-field"><label for="fd-bw">Competition bodyweight</label>
+                <span class="finder-unit"><input id="fd-bw" type="number" inputmode="numeric" min="20" max="200" placeholder="to the nearest kg"><span aria-hidden="true">kg</span></span></div>
+              <div class="finder-field"><label for="fd-year">Competing in</label>
+                <select id="fd-year"></select></div>
+            </div>
+            <div class="finder-checks">
+              <label><input type="checkbox" id="fd-student"> I’m a student (WKSF student category)</label>
+              <label><input type="checkbox" id="fd-para"> I’m a para-athlete</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>What you want to lift <span>all optional</span></legend>
+            <div class="finder-row">
+              <div class="finder-field finder-wide"><label for="fd-lift">Lift</label><select id="fd-lift"></select></div>
+              <div class="finder-field"><label for="fd-fed">Federation</label><select id="fd-fed"></select></div>
+              <div class="finder-field"><label for="fd-kb">Kettlebell</label><select id="fd-kb"></select></div>
+            </div>
+          </fieldset>
+        </form>
+        <p class="finder-summary" id="finder-summary" aria-live="polite"></p>
+        <div class="finder-results" id="finder-results"></div>
+        <p class="small-print">Your age group is the age you will be at the end of the year you compete. Check exact bodyweight limits with the federation before you weigh in. Prefer to see everything at once? <a href="assets/docs/eka-qualification-targets.xlsx" download>Download all targets as a spreadsheet</a>.</p>
       </div>
     </section>
 
@@ -22,105 +47,274 @@ section: compete
         var rows = D.r.map(function (r) {
           var o = {}; D.k.forEach(function (k, i) { o[k] = D.v[k][r[i]]; }); o.t = r[D.k.length]; return o;
         });
-        var steps = [
-          { k: 'f', label: 'Federation' },
-          { k: 's', label: 'Sex' },
-          { k: 'a', label: 'Category or age group' },
-          { k: 'l', label: 'Lift' },
-          { k: 'b', label: 'Kettlebell' },
-          { k: 'w', label: 'Bodyweight category' }
-        ];
         // IKMF coefficients (points = reps x coefficient) for marathon, half marathon and 12-minute snatch
         var COEF = { 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.20, 26: 4.74, 28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.10, 38: 8.91, 40: 9.78 };
-        var chosen = {};
-        var stepsEl = document.getElementById('target-steps');
-        var resultEl = document.getElementById('target-result');
+        var uid = 0;
+        function $(id) { return document.getElementById(id); }
+        var el = { sex: $('fd-sex'), born: $('fd-born'), bw: $('fd-bw'), year: $('fd-year'), student: $('fd-student'), para: $('fd-para'),
+                   lift: $('fd-lift'), fed: $('fd-fed'), kb: $('fd-kb'), summary: $('finder-summary'), results: $('finder-results') };
 
-        function ageRank(a) {
-          var s = a.toLowerCase();
-          var n = parseInt((a.match(/\d+/) || ['0'])[0], 10);
-          if (/para|disabled/.test(s)) return [6, 0];
-          if (/kids|junior|student|u16|u18|14-15|16-18/.test(s)) return [5, n];
-          if (/veteran|master/.test(s)) return [4, n];
-          if (/u23|19-22/.test(s)) return [3, 0];
-          if (/amateur/.test(s)) return [2, 0];
-          return [1, 0];
+        // Competition year: from September, default to next year
+        (function () {
+          var now = new Date(), y = now.getFullYear(), def = now.getMonth() >= 8 ? y + 1 : y;
+          [y, y + 1, y + 2].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; el.year.appendChild(o); });
+          el.year.value = def;
+        })();
+
+        // ---------- lifts ----------
+        function family(l) { return l.replace(/, (single switch|multi-switch)$/, ''); }
+        function switchOf(l) { var m = l.match(/, (single switch|multi-switch)$/); return m ? m[1] : ''; }
+        function minutesOf(l) { var m = l.match(/(\d+)'/); return m ? +m[1] : 0; }
+        function liftGroup(fam) {
+          if (/biathlon|pentathlon|chosen/i.test(fam)) return 'Multi-lift and other';
+          var m = minutesOf(fam);
+          if (m >= 60) return 'Marathon: 60 minutes';
+          if (m >= 30) return 'Half marathon: 30 minutes';
+          return 'Up to 15 minutes';
         }
-        function optionsFor(k, list) {
-          var seen = [], out = [];
-          list.forEach(function (r) { if (seen.indexOf(r[k]) < 0) { seen.push(r[k]); out.push(r[k]); } });
-          if (k === 'f' || k === 's') out.sort();
-          if (k === 'a') out.sort(function (x, y) { var a = ageRank(x), b = ageRank(y); return a[0] - b[0] || a[1] - b[1]; });
-          return out;
+        var GROUP_ORDER = ['Up to 15 minutes', 'Half marathon: 30 minutes', 'Marathon: 60 minutes', 'Multi-lift and other'];
+        function shortEvent(e) { return e === 'Championship / Cup' ? 'Championship / Cup' : e ? 'Grand Prix / European Games' : ''; }
+
+        // ---------- bodyweight ----------
+        function range(w) {
+          var m;
+          if ((m = w.match(/^Up to (\d+(?:\.\d+)?)kg/))) return { lo: -1, hi: +m[1] };
+          if ((m = w.match(/^Over (\d+(?:\.\d+)?)kg/))) return { lo: +m[1], hi: 1e9 };
+          if ((m = w.match(/^(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)kg/))) return { lo: +m[1], hi: +m[2] };
+          return { lo: -1, hi: 1e9, any: true };
         }
-        function filtered(upto) {
+        function pickCategory(list, bw) {   // list: rows that differ only by bodyweight category
+          var any = list.filter(function (r) { return range(r.w).any; });
+          if (any.length) return any[0];
+          var sorted = list.slice().sort(function (a, b) { return range(a.w).hi - range(b.w).hi; });
+          for (var i = 0; i < sorted.length; i++) { if (bw <= range(sorted[i].w).hi) return sorted[i]; }
+          return sorted[sorted.length - 1];
+        }
+
+        // ---------- age groups ----------
+        function ageInfo(f, a) {
+          var s = a.toLowerCase(), m;
+          if (/para|disabled/.test(s)) return { kind: 'para' };
+          if (f === 'WKSF' && /student/.test(s)) return { kind: 'student' };
+          if (f === 'IKMF') {
+            if ((m = s.match(/(\d+)-(\d+) years/))) return { kind: /^open/.test(s) ? 'adult' : /^veteran/.test(s) ? 'vet' : 'junior', min: +m[1], max: +m[2] };
+            if ((m = s.match(/(\d+)\+ years/))) return { kind: 'vet', min: +m[1], max: 200 };
+          }
+          if (f === 'IUKL') {
+            if (/^u16/.test(s)) return { kind: 'junior', min: 0, max: 16 };
+            if (/^u18/.test(s)) return { kind: 'junior', min: 17, max: 18 };
+            if (/^u23/.test(s)) return { kind: 'u23', min: 19, max: 23 };
+            if (/^adult/.test(s)) return { kind: 'adult' };
+            if ((m = s.match(/veteran (\d+)-(\d+)/))) return { kind: 'vet', min: +m[1], max: +m[2] };
+            if ((m = s.match(/veteran (\d+)\+/))) return { kind: 'vet', min: +m[1], max: 200 };
+          }
+          if (f === 'WKSF') {
+            if ((m = s.match(/^(\d+)-(\d+) years/))) return { kind: +m[1] >= 19 ? 'u23' : 'junior', min: +m[1], max: +m[2] };
+            if (/^(amateur|elite|open)/.test(s)) return { kind: 'adult' };
+            if ((m = s.match(/master (\d+)-(\d+)/))) return { kind: 'vet', min: +m[1], max: +m[2] };
+            if ((m = s.match(/master \+(\d+)/))) return { kind: 'vet', min: +m[1], max: 200 };
+          }
+          return { kind: 'adult' };
+        }
+        function eligibility(f, a, age, flags) {
+          var g = ageInfo(f, a);
+          if (g.kind === 'para') return flags.para ? { tag: 'Para-athlete category', order: 3 } : null;
+          if (g.kind === 'student') return flags.student ? { tag: 'Student category', order: 3 } : null;
+          if (g.kind === 'vet') return age >= g.min && age <= g.max ? { tag: 'Your age group', order: 0 } : null;
+          if (g.kind === 'adult') {
+            if (age >= 40) return { tag: 'Open to all ages', order: 1 };
+            if (age >= 19) return { tag: 'Your age group', order: 0 };
+            if (age >= 14) return { tag: f === 'IUKL' ? 'Lifting up: needs a doctor’s permission and IUKL approval' : 'Lifting up, if the federation allows', order: 2 };
+            return null;
+          }
+          // junior and under-23 groups
+          if (age >= g.min && age <= g.max) return { tag: 'Your age group', order: 0 };
+          if (age < g.min && age <= 18 && (g.kind === 'junior' || age >= 14)) {
+            var tag = 'Lifting up, if the federation allows';
+            if (f === 'IUKL') tag = g.kind === 'junior' && age <= 16 ? 'Lifting up: U16 lifters can also enter U18' : 'Lifting up: needs a doctor’s permission and IUKL approval';
+            return { tag: tag, order: 2 };
+          }
+          return null;
+        }
+
+        // ---------- state ----------
+        function details() {
+          var born = parseInt(el.born.value, 10), bw = parseFloat(el.bw.value);
+          return {
+            sex: el.sex.value, age: born >= 1900 ? +el.year.value - born : null, bw: bw > 0 ? Math.round(bw) : null,
+            flags: { student: el.student.checked, para: el.para.checked }
+          };
+        }
+        function complete(d) { return d.sex && d.age !== null && d.age >= 5 && d.age <= 100 && d.bw; }
+
+        function kbMatches(r, kb) {
+          if (!kb) return true;
+          if (r.b === kb) return true;
+          if (r.b === '' && r.u === 'points') return /^2x/.test(kb) === /^double/i.test(r.l);   // IKMF points: any kettlebell
+          return false;
+        }
+        function kbNum(kb) { var m = (kb || '').match(/(\d+)kg/); return m ? +m[1] : 0; }
+
+        function eligibleRows(d) {
+          var cache = {};
           return rows.filter(function (r) {
-            for (var i = 0; i < upto; i++) { var k = steps[i].k; if (chosen[k] !== undefined && r[k] !== chosen[k]) return false; }
-            return true;
+            if (d.sex && r.s !== d.sex) return false;
+            if (d.age === null) return true;
+            var key = r.f + '|' + r.a;
+            if (!(key in cache)) cache[key] = eligibility(r.f, r.a, d.age, d.flags);
+            r._el = cache[key];
+            return !!cache[key];
           });
+        }
+
+        function fillSelect(sel, opts, anyLabel, grouped) {
+          var cur = sel.value;
+          sel.innerHTML = '';
+          var o0 = document.createElement('option'); o0.value = ''; o0.textContent = anyLabel; sel.appendChild(o0);
+          function add(parent, v) { var o = document.createElement('option'); o.value = v; o.textContent = v.replace(/^2x/, '2×'); parent.appendChild(o); }
+          if (grouped) {
+            GROUP_ORDER.forEach(function (gname) {
+              var items = opts.filter(function (v) { return liftGroup(v) === gname; });
+              if (!items.length) return;
+              var og = document.createElement('optgroup'); og.label = gname;
+              items.forEach(function (v) { add(og, v); });
+              sel.appendChild(og);
+            });
+          } else opts.forEach(function (v) { add(sel, v); });
+          sel.value = opts.indexOf(cur) >= 0 ? cur : '';
+        }
+        function uniq(list, fn) { var seen = {}, out = []; list.forEach(function (r) { var v = fn(r); if (v && !seen[v]) { seen[v] = 1; out.push(v); } }); return out; }
+        function liftSort(a, b) { return minutesOf(a) - minutesOf(b) || a.localeCompare(b); }
+        function kbSort(a, b) { var da = /^2x/.test(a), db = /^2x/.test(b); return da - db || kbNum(a) - kbNum(b); }
+
+        function refreshFilters(base) {
+          var lift = el.lift.value, fed = el.fed.value, kb = el.kb.value;
+          var forLift = base.filter(function (r) { return (!fed || r.f === fed) && kbMatches(r, kb); });
+          var forFed = base.filter(function (r) { return (!lift || family(r.l) === lift) && kbMatches(r, kb); });
+          var forKb = base.filter(function (r) { return (!lift || family(r.l) === lift) && (!fed || r.f === fed); });
+          fillSelect(el.lift, uniq(forLift, function (r) { return /chosen/i.test(r.l) ? '' : family(r.l); }).sort(liftSort), 'Any lift', true);
+          fillSelect(el.fed, uniq(forFed, function (r) { return r.f; }).sort(), 'Any federation');
+          var kbs = uniq(forKb, function (r) { return /\d/.test(r.b) ? r.b : ''; });
+          if (forKb.some(function (r) { return r.b === '' && r.u === 'points'; }))   // IKMF points targets work with any kettlebell
+            [8, 12, 16, 20, 24, 28, 32].forEach(function (k) { if (kbs.indexOf(k + 'kg') < 0) kbs.push(k + 'kg'); });
+          fillSelect(el.kb, kbs.sort(kbSort), 'Any kettlebell');
+        }
+
+        // ---------- rendering ----------
+        function fmtMin(t) { return String(t).replace(/\.5$/, '½'); }
+        function cap1(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+        function liftLine(r, kb) {
+          var li = document.createElement('li'); li.className = 'tl';
+          var main = document.createElement('div'); main.className = 'tl-main';
+          var name = document.createElement('span'); name.className = 'tl-lift'; name.textContent = family(r.l);
+          var meta = document.createElement('span'); meta.className = 'tl-meta';
+          meta.textContent = [cap1(switchOf(r.l)), shortEvent(r.e), r.w].filter(Boolean).join(' · ');
+          main.appendChild(name); main.appendChild(meta);
+          var tgt = document.createElement('div'); tgt.className = 'tl-target';
+          var timed = r.u === 'minutes', pts = r.u === 'points';
+          if (r.t === null || r.t === undefined) {
+            tgt.innerHTML = '<span class="tl-text">Agreed individually</span>';
+          } else {
+            tgt.innerHTML = '<span class="tl-num"></span> <span class="tl-unit"></span>';
+            tgt.querySelector('.tl-num').textContent = timed ? fmtMin(r.t) : r.t;
+            tgt.querySelector('.tl-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : pts ? 'points' : 'reps';
+            var k = kbNum(kb);
+            if (pts && r.b === '' && k && COEF[k] && !/pentathlon/i.test(r.l)) {
+              var sub = document.createElement('span'); sub.className = 'tl-sub';
+              sub.textContent = Math.ceil(r.t / COEF[k]) + ' reps on ' + kb.replace('2x', '2×');
+              tgt.appendChild(sub);
+            }
+          }
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tl-info';
+          var pid = 'tl-panel-' + (++uid);
+          btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', pid);
+          btn.innerHTML = '<span aria-hidden="true">i</span><span class="sr-only"></span>';
+          btn.querySelector('.sr-only').textContent = 'How this target is set: ' + family(r.l);
+          var panel = document.createElement('div'); panel.className = 'tl-panel'; panel.id = pid; panel.hidden = true;
+          var built = false;
+          btn.addEventListener('click', function () {
+            var open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open)); panel.hidden = !open;
+            if (open && !built) { buildPanel(panel, r, kb); built = true; }
+          });
+          li.appendChild(main); li.appendChild(tgt); li.appendChild(btn); li.appendChild(panel);
+          return li;
+        }
+        function buildPanel(box, r, kb) {
+          var timed = r.u === 'minutes';
+          if (timed) addNote(box, /biathlon/i.test(r.l)
+            ? 'Lift safely and with control for ' + fmtMin(r.t) + ' minutes of each lift. There is no rep target.'
+            : 'Lift safely and with control for ' + fmtMin(r.t) + ' minutes, half the competition set. There is no rep target.');
+          var basis = timed ? (r.n || '').replace(/^Controlled lifting for half the competition set duration[^.]*\.?\s*/, '') : r.n;
+          if (basis) addNote(box, basis);
+          if (switchOf(r.l) === 'single switch') addNote(box, 'Single switch: one hand change in the set, which is harder than multi-switch, so targets are lower.');
+          if (/biathlon/i.test(r.l) && !timed) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
+          if (r.u === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, kb || r.b, r.l));
+          if (/pentathlon/i.test(r.l) && r.u === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
         }
 
         function render() {
-          stepsEl.innerHTML = ''; resultEl.innerHTML = '';
-          var list = rows;
-          for (var i = 0; i < steps.length; i++) {
-            var st = steps[i];
-            var opts = optionsFor(st.k, list);
-            if (opts.length === 1 && opts[0] === '') { chosen[st.k] = ''; continue; }   // step not relevant here
-            if (opts.length === 1) chosen[st.k] = opts[0];
-            if (chosen[st.k] !== undefined && opts.indexOf(chosen[st.k]) < 0) delete chosen[st.k];
-            stepsEl.appendChild(makeSelect(st, opts, i));
-            if (chosen[st.k] === undefined) return;          // wait for this answer
-            list = list.filter(function (r) { return r[st.k] === chosen[st.k]; });
+          var d = details();
+          el.results.innerHTML = '';
+          var ready = complete(d);
+          var base = eligibleRows(ready ? d : { sex: d.sex, age: null });
+          refreshFilters(base);
+          if (!ready) {
+            el.summary.textContent = 'Enter your sex, year of birth and bodyweight to see the categories you can enter.';
+            return;
           }
-          showResult(list);
-        }
-
-        function makeSelect(st, opts, i) {
-          var wrap = document.createElement('div'); wrap.className = 'target-step';
-          var id = 'target-' + st.k;
-          var lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = st.label;
-          var sel = document.createElement('select'); sel.id = id;
-          if (opts.length > 1) { var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Choose…'; sel.appendChild(o0); }
-          opts.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v || '—'; sel.appendChild(o); });
-          if (chosen[st.k] !== undefined) sel.value = chosen[st.k];
-          sel.addEventListener('change', function () {
-            for (var j = i; j < steps.length; j++) delete chosen[steps[j].k];
-            if (sel.value !== '') chosen[st.k] = sel.value;
-            render();
-            var next = stepsEl.querySelectorAll('select')[stepsEl.querySelectorAll('select').length - 1];
-            if (next && next !== sel && next.value === '') next.focus();
+          var lift = el.lift.value, fed = el.fed.value, kb = el.kb.value;
+          var list = base.filter(function (r) { return (!lift || family(r.l) === lift) && (!fed || r.f === fed) && kbMatches(r, kb); });
+          // one bodyweight category per federation / age group / lift / event / kettlebell
+          var byLift = {}, order = [];
+          list.forEach(function (r) {
+            var k = [r.f, r.a, r.l, r.e, r.b].join('|');
+            if (!byLift[k]) { byLift[k] = []; order.push(k); }
+            byLift[k].push(r);
           });
-          wrap.appendChild(lab); wrap.appendChild(sel);
-          return wrap;
+          var picked = order.map(function (k) { return pickCategory(byLift[k], d.bw); });
+          // cards: federation / age group / kettlebell
+          var cards = {}, cardOrder = [];
+          picked.forEach(function (r) {
+            var k = [r.f, r.a, r.b].join('|');
+            if (!cards[k]) { cards[k] = { f: r.f, a: r.a, b: r.b, el: r._el, items: [] }; cardOrder.push(k); }
+            cards[k].items.push(r);
+          });
+          var n = cardOrder.length;
+          if (!n) { el.summary.textContent = 'Nothing matches. Try “Any” for one of the lift options.'; return; }
+          el.summary.textContent = n + (n === 1 ? ' category' : ' categories') + (lift ? ' for ' + lift : '') +
+            ' for a ' + d.age + '-year-old ' + d.sex.toLowerCase() + ' lifter at ' + d.bw + 'kg in ' + el.year.value + '.' +
+            (!lift && !fed ? ' Choose a lift or federation to narrow this down.' : '');
+          ['IKMF', 'IUKL', 'WKSF'].forEach(function (f) {
+            var fc = cardOrder.map(function (k) { return cards[k]; }).filter(function (c) { return c.f === f; });
+            if (!fc.length) return;
+            fc.sort(function (x, y) { return x.el.order - y.el.order || kbNum(x.b) - kbNum(y.b); });
+            var sec = document.createElement('section'); sec.className = 'finder-fed';
+            var h = document.createElement('h3'); h.textContent = f; sec.appendChild(h);
+            var grid = document.createElement('div'); grid.className = 'finder-cards';
+            fc.forEach(function (c) {
+              var card = document.createElement('article'); card.className = 'finder-card';
+              var head = document.createElement('header');
+              var h4 = document.createElement('h4'); h4.textContent = c.a.replace(/\s*\(\d+(?:\/\d+)?kg\)$/, '').replace(' : ', ', ').replace(/(\d)-(\d)/g, '$1–$2');
+              var meta = document.createElement('p'); meta.className = 'finder-card-meta';
+              meta.textContent = c.b === '' ? 'Any kettlebell, points target' : /kg$/.test(c.b) ? c.b.replace('2x', '2 × ') + (/^2x/.test(c.b) ? ' kettlebells' : ' kettlebell') : c.b;
+              var tag = document.createElement('p'); tag.className = 'finder-tag' + (c.el.order === 2 ? ' is-up' : c.el.order === 1 ? ' is-open' : c.el.order === 3 ? ' is-special' : '');
+              tag.textContent = c.el.tag;
+              head.appendChild(h4); head.appendChild(meta); head.appendChild(tag);
+              card.appendChild(head);
+              var ul = document.createElement('ul'); ul.className = 'tl-list';
+              c.items.sort(function (x, y) { return (x.e || '').localeCompare(y.e || '') || minutesOf(x.l) - minutesOf(y.l) || x.l.localeCompare(y.l); })
+                .forEach(function (r) { ul.appendChild(liftLine(r, kb)); });
+              card.appendChild(ul); grid.appendChild(card);
+            });
+            sec.appendChild(grid); el.results.appendChild(sec);
+          });
         }
 
-        function showResult(list) {
-          var r = list[0];
-          if (!r) return;
-          var box = document.createElement('div'); box.className = 'target-card';
-          if (r.t === null || r.t === undefined) {
-            box.innerHTML = '<p class="target-label">Your qualification standard</p><p class="target-text"></p>';
-            box.querySelector('.target-text').textContent = r.n || 'See the qualification policy.';
-          } else {
-            var unit = r.u === 'points' ? 'points' : r.u === 'minutes' ? 'minutes' : 'reps';
-            var timed = unit === 'minutes';   // controlled lifting for half the competition set, no rep target
-            box.innerHTML = '<p class="target-label"></p><p class="target-value"><span class="target-num"></span> <span class="target-unit"></span></p><p class="target-basis"></p>';
-            box.querySelector('.target-label').textContent = timed ? 'Your qualification standard' : 'Your qualification target';
-            box.querySelector('.target-num').textContent = timed ? String(r.t).replace(/\.5$/, '½') : r.t;
-            box.querySelector('.target-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : unit;
-            // For timed standards the note below says what to do, so keep only any extra detail (e.g. kettlebell options)
-            var basis = timed ? (r.n || '').replace(/^Controlled lifting for half the competition set duration( \([^)]*\))?\.?\s*/, '') : r.n;
-            box.querySelector('.target-basis').textContent = [r.l, r.b, r.w].filter(Boolean).join(' · ') + (basis ? ' — ' + basis : '');
-            if (timed) addNote(box, /biathlon/i.test(r.l)
-              ? 'Lift safely and with control for ' + String(r.t).replace(/\.5$/, '½') + ' minutes of each lift. There is no rep target.'
-              : 'Lift safely and with control for ' + String(r.t).replace(/\.5$/, '½') + ' minutes, half the competition set. There is no rep target.');
-            if (unit === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, r.b, r.l));
-            if (/biathlon/i.test(r.l) && !timed) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
-            if (/pentathlon/i.test(r.l) && unit === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
-          }
-          resultEl.appendChild(box);
-        }
+        ['sex', 'born', 'bw', 'year', 'student', 'para', 'lift', 'fed', 'kb'].forEach(function (k) {
+          el[k].addEventListener(el[k].tagName === 'INPUT' && el[k].type !== 'checkbox' ? 'input' : 'change', render);
+        });
+
         function addNote(box, text) { var p = document.createElement('p'); p.className = 'target-note'; p.textContent = text; box.appendChild(p); }
 
         // IKMF maximum average pace for half marathon (30') and marathon (60') single-kettlebell lifts.
@@ -144,8 +338,8 @@ section: compete
           var lightest = ok[0];
 
           var d = document.createElement('div'); d.className = 'target-reps';
-          var lab = document.createElement('label'); lab.htmlFor = 'target-bell'; lab.textContent = 'Reps needed with a';
-          var sel = document.createElement('select'); sel.id = 'target-bell';
+          var lab = document.createElement('label'); var bid = 'bell-' + (++uid); lab.htmlFor = bid; lab.textContent = 'Reps needed with a';
+          var sel = document.createElement('select'); sel.id = bid;
           kgs.forEach(function (kg) { var o = document.createElement('option'); o.value = kg; o.textContent = kg + 'kg kettlebell'; sel.appendChild(o); });
           var preset = parseInt((bell.match(/(\d+)kg/) || [0, 0])[1], 10);
           sel.value = String(COEF[preset] ? Math.max(preset, lightest || preset) : (lightest && lightest > 24 ? lightest : 24));
