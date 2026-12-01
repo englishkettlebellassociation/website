@@ -536,3 +536,48 @@ details > *:not(summary) { margin-top: 0; }
 .up-deadline { font-size: 0.9rem; font-weight: 600; }
 .up-deadline.is-soon { color: var(--red); }
 .event.is-target { border-color: #c8102e; box-shadow: 0 0 0 2px #c8102e; }
+
+/* ---------- Find your qualification target ---------- */
+.finder { display: grid; gap: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(1rem, 3vw, 1.5rem); }
+.finder fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.finder legend { padding: 0; margin-bottom: 0.6rem; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+.finder legend span { margin-left: 0.4rem; font-family: var(--body); font-weight: 400; font-size: 0.9rem; color: var(--steel); }
+.finder-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.8rem; }
+.finder-field label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+.finder select, .finder input[type="number"] { width: 100%; box-sizing: border-box; font: 400 1rem var(--body); padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.finder select:focus, .finder input:focus { border-color: var(--navy); outline: 2px solid var(--navy); outline-offset: 1px; }
+.finder-unit { position: relative; display: block; }
+.finder-unit input { padding-right: 2.6rem !important; }
+.finder-unit span { position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--steel); pointer-events: none; }
+.finder-checks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.9rem; font-size: 0.95rem; }
+.finder-checks label { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+.finder-checks input { width: 1.1rem; height: 1.1rem; accent-color: var(--navy); }
+@media (min-width: 760px) { .finder-wide { grid-column: span 2; } }
+.finder-summary { margin: 1.25rem 0 0.25rem; font-weight: 600; }
+.finder-fed h3 { margin: 1.5rem 0 0.75rem; }
+.finder-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; align-items: start; }
+.finder-card { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: 8px; padding: 1rem 1.1rem 0.4rem; }
+.finder-card header { margin-bottom: 0.4rem; }
+.finder-card h4 { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.2; }
+.finder-card-meta { margin: 0.15rem 0 0; color: var(--steel); font-size: 0.95rem; }
+.finder-tag { display: inline-block; margin: 0.5rem 0 0; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #e3eef7; color: #0c3b5e; }
+.finder-tag.is-open { background: #e3f2e7; color: #1c5631; }
+.finder-tag.is-up { background: #fff0d6; color: #6d4300; }
+.finder-tag.is-special { background: #eee7f6; color: #47296a; }
+.tl-list { list-style: none; margin: 0; padding: 0; }
+.tl { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.3rem 0.75rem; padding: 0.65rem 0; border-top: 1px solid var(--line); }
+.tl-lift { display: block; font-weight: 600; }
+.tl-meta { display: block; font-size: 0.85rem; color: var(--steel); }
+.tl-target { text-align: right; white-space: nowrap; }
+.tl-num { font-family: var(--display); font-weight: 700; font-size: 1.65rem; line-height: 1; color: var(--navy); font-variant-numeric: lining-nums tabular-nums; }
+.tl-unit { font-size: 0.85rem; font-weight: 600; color: var(--steel); }
+.tl-sub { display: block; font-size: 0.8rem; color: var(--steel); }
+.tl-text { font-size: 0.9rem; color: var(--steel); }
+.tl-info { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1.5px solid var(--navy); border-radius: 50%; background: transparent; color: var(--navy); font: italic 700 1.05rem Georgia, "Times New Roman", serif; cursor: pointer; }
+.tl-info:hover, .tl-info[aria-expanded="true"] { background: var(--navy); color: var(--surface); }
+.tl-info:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.tl-panel { grid-column: 1 / -1; margin-top: 0.35rem; padding: 0.8rem 1rem 0.9rem; border-radius: 6px; background: #0c3b5e; color: #fff; }
+.tl-panel > .target-note:first-child { margin-top: 0; }
+.tl-panel a { color: #fff; }
+.finder input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.finder input[type="number"]::-webkit-inner-spin-button, .finder input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
