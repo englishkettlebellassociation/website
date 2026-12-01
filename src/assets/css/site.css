@@ -581,3 +581,4 @@ details > *:not(summary) { margin-top: 0; }
 .tl-panel a { color: #fff; }
 .finder input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .finder input[type="number"]::-webkit-inner-spin-button, .finder input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.finder-tag.is-down { background: #e1f1f4; color: #0d4f5c; }
