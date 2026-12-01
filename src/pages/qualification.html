@@ -118,13 +118,17 @@ section: compete
         }
         function eligibility(f, a, age, flags) {
           var g = ageInfo(f, a);
-          if (g.kind === 'para') return flags.para ? { tag: 'Para-athlete category', order: 3 } : null;
-          if (g.kind === 'student') return flags.student ? { tag: 'Student category', order: 3 } : null;
-          if (g.kind === 'vet') return age >= g.min && age <= g.max ? { tag: 'Your age group', order: 0 } : null;
+          if (g.kind === 'para') return flags.para ? { tag: 'Para-athlete category', order: 4, cls: 'is-special' } : null;
+          if (g.kind === 'student') return flags.student ? { tag: 'Student category', order: 4, cls: 'is-special' } : null;
+          if (g.kind === 'vet') {
+            if (age >= g.min && age <= g.max) return { tag: 'Your age group', order: 0 };
+            if (age > g.max) return { tag: 'Younger age group, open to you', order: 1, cls: 'is-down' };   // veterans can lift down, e.g. to stay on a heavier kettlebell
+            return null;
+          }
           if (g.kind === 'adult') {
-            if (age >= 40) return { tag: 'Open to all ages', order: 1 };
+            if (age >= 40) return { tag: 'Open to all ages', order: 2, cls: 'is-open' };
             if (age >= 19) return { tag: 'Your age group', order: 0 };
-            if (age >= 14) return { tag: f === 'IUKL' ? 'Lifting up: needs a doctor’s permission and IUKL approval' : 'Lifting up, if the federation allows', order: 2 };
+            if (age >= 14) return { tag: f === 'IUKL' ? 'Lifting up: needs a doctor’s permission and IUKL approval' : 'Lifting up, if the federation allows', order: 3, cls: 'is-up' };
             return null;
           }
           // junior and under-23 groups
@@ -132,7 +136,7 @@ section: compete
           if (age < g.min && age <= 18 && (g.kind === 'junior' || age >= 14)) {
             var tag = 'Lifting up, if the federation allows';
             if (f === 'IUKL') tag = g.kind === 'junior' && age <= 16 ? 'Lifting up: U16 lifters can also enter U18' : 'Lifting up: needs a doctor’s permission and IUKL approval';
-            return { tag: tag, order: 2 };
+            return { tag: tag, order: 3, cls: 'is-up' };
           }
           return null;
         }
@@ -288,7 +292,8 @@ section: compete
           ['IKMF', 'IUKL', 'WKSF'].forEach(function (f) {
             var fc = cardOrder.map(function (k) { return cards[k]; }).filter(function (c) { return c.f === f; });
             if (!fc.length) return;
-            fc.sort(function (x, y) { return x.el.order - y.el.order || kbNum(x.b) - kbNum(y.b); });
+            function firstNum(a) { var m = a.match(/(\d+)[-+–]/); return m ? +m[1] : 0; }
+            fc.sort(function (x, y) { return x.el.order - y.el.order || firstNum(y.a) - firstNum(x.a) || kbNum(y.b) - kbNum(x.b); });   // nearest younger age group first
             var sec = document.createElement('section'); sec.className = 'finder-fed';
             var h = document.createElement('h3'); h.textContent = f; sec.appendChild(h);
             var grid = document.createElement('div'); grid.className = 'finder-cards';
@@ -298,7 +303,7 @@ section: compete
               var h4 = document.createElement('h4'); h4.textContent = c.a.replace(/\s*\(\d+(?:\/\d+)?kg\)$/, '').replace(' : ', ', ').replace(/(\d)-(\d)/g, '$1–$2');
               var meta = document.createElement('p'); meta.className = 'finder-card-meta';
               meta.textContent = c.b === '' ? 'Any kettlebell, points target' : /kg$/.test(c.b) ? c.b.replace('2x', '2 × ') + (/^2x/.test(c.b) ? ' kettlebells' : ' kettlebell') : c.b;
-              var tag = document.createElement('p'); tag.className = 'finder-tag' + (c.el.order === 2 ? ' is-up' : c.el.order === 1 ? ' is-open' : c.el.order === 3 ? ' is-special' : '');
+              var tag = document.createElement('p'); tag.className = 'finder-tag' + (c.el.cls ? ' ' + c.el.cls : '');
               tag.textContent = c.el.tag;
               head.appendChild(h4); head.appendChild(meta); head.appendChild(tag);
               card.appendChild(head);
