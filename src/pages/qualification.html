@@ -205,6 +205,15 @@ section: compete
         }
 
         // ---------- rendering ----------
+        // Competition kettlebell colours
+        var KB_COLOUR = { 8: 'pink', 12: 'blue', 16: 'yellow', 20: 'purple', 24: 'green', 28: 'orange', 32: 'red', 36: 'grey', 40: 'white', 44: 'silver', 48: 'gold' };
+        function kbChip(b) {
+          var span = document.createElement('span'), k = kbNum(b);
+          span.className = 'kb-chip' + (KB_COLOUR[k] ? ' kb-' + k : '');
+          span.textContent = b.replace(/^2x/, '2 × ');
+          if (KB_COLOUR[k]) span.title = KB_COLOUR[k].charAt(0).toUpperCase() + KB_COLOUR[k].slice(1) + ' competition kettlebell';
+          return span;
+        }
         function fmtMin(t) { return String(t).replace(/\.5$/, '½'); }
         function cap1(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
         function liftLine(r, kb) {
@@ -225,7 +234,7 @@ section: compete
             var k = kbNum(kb);
             if (pts && r.b === '' && k && COEF[k] && !/pentathlon/i.test(r.l)) {
               var sub = document.createElement('span'); sub.className = 'tl-sub';
-              sub.textContent = Math.ceil(r.t / COEF[k]) + ' reps on ' + kb.replace('2x', '2×');
+              sub.textContent = Math.ceil(r.t / COEF[k]) + ' reps on '; sub.appendChild(kbChip(kb));
               tgt.appendChild(sub);
             }
           }
@@ -302,7 +311,9 @@ section: compete
               var head = document.createElement('header');
               var h4 = document.createElement('h4'); h4.textContent = c.a.replace(/\s*\(\d+(?:\/\d+)?kg\)$/, '').replace(' : ', ', ').replace(/(\d)-(\d)/g, '$1–$2');
               var meta = document.createElement('p'); meta.className = 'finder-card-meta';
-              meta.textContent = c.b === '' ? 'Any kettlebell, points target' : /kg$/.test(c.b) ? c.b.replace('2x', '2 × ') + (/^2x/.test(c.b) ? ' kettlebells' : ' kettlebell') : c.b;
+              if (c.b === '') meta.textContent = 'Any kettlebell, points target';
+              else if (/kg$/.test(c.b)) { meta.appendChild(kbChip(c.b)); meta.appendChild(document.createTextNode(/^2x/.test(c.b) ? ' kettlebells' : ' kettlebell')); }
+              else meta.textContent = c.b;
               var tag = document.createElement('p'); tag.className = 'finder-tag' + (c.el.cls ? ' ' + c.el.cls : '');
               tag.textContent = c.el.tag;
               head.appendChild(h4); head.appendChild(meta); head.appendChild(tag);
