@@ -1,5 +1,8 @@
 # English Kettlebell Association website
 
+> **Routine updates (clubs, calendar, qualification targets, documents, photos) all happen in the
+> [`content`](content/) folder.** See the guide in that folder. Everything else is the website's code.
+
 Hosted free on GitHub Pages. Every push to `main` rebuilds and republishes the site
 automatically (see `.github/workflows/deploy.yml`), so committee members can edit pages
 in GitHub's web editor without installing anything.
@@ -63,7 +66,7 @@ parent or guardian has consented in line with the safeguarding policy.
 
 ## Clubs
 
-The Clubs page is built from the spreadsheet in `data/` (any .xlsx with "club" in its name).
+The Clubs page is built from `content/clubs.xlsx` (any .xlsx in `content/` with "club" in its name).
 Each club's map position comes from its postcode (looked up with postcodes.io when the site
 builds). "Town only" clubs are placed at the centre of their postcode district. The build log
 in the Actions tab lists any club that couldn't be placed on the map.

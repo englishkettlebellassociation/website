@@ -29,9 +29,10 @@ section: compete
       </div>
     </section>
 
+    <script src="assets/js/calendar-data.js"></script>
     <script>
       (function () {
-        var events = {{calendar_json}};
+        EKA.loadEvents({{calendar_json}}, "{{calendar_csv}}", function (events) {
         var listEl = document.getElementById('event-list'), pastEl = document.getElementById('past-list');
         var filtersEl = document.getElementById('cal-filters');
         var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -78,11 +79,13 @@ section: compete
           var t = el('span', 'tag' + (e.type === 'England team event' ? ' tag-england' : ''), LABEL[e.type] || e.type); tags.appendChild(t);
           if (e.fed) tags.appendChild(el('span', 'tag', e.fed));
           if (e.status && e.status !== 'Confirmed') tags.appendChild(el('span', 'tag tag-status', e.status === 'Provisional' ? 'Date to be confirmed' : e.status));
+          if (e.tbc) tags.appendChild(el('span', 'tag', 'More details to follow'));
           body.appendChild(tags);
           body.appendChild(el('h3', null, e.name));
           var place = [e.venue, e.town, e.country].filter(Boolean).join(', ');
           if (place) body.appendChild(el('p', 'event-place', place));
           if (e.lifts) body.appendChild(el('p', null, e.lifts));
+          if (e.timetable) { var tt = el('p', 'event-timetable'); tt.appendChild(el('strong', null, 'Timetable: ')); tt.appendChild(document.createTextNode(e.timetable)); body.appendChild(tt); }
 
           var box = el('div', 'event-entry');
           if (e.type === 'England team event') {
@@ -157,5 +160,6 @@ section: compete
             filtersEl.appendChild(b);
           });
         }
+        });
       })();
     </script>

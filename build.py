@@ -26,6 +26,7 @@ import shutil
 
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "src"
+CONTENT = ROOT / "content"   # everything routine editors touch: spreadsheets, documents, photos
 OUT = ROOT / "_site"
 SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 SHOW_UPCOMING = SITE.get("show_upcoming", False)
@@ -97,9 +98,26 @@ def subnav_html(section, current_href):
 '''
 
 
+SITE_URL = SITE.get("site_url", "").rstrip("/")
+
+
+def page_url(href):
+    """The one official address for a page: the home page is the bare domain, not /index.html."""
+    return SITE_URL + "/" + ("" if href == "index.html" else href)
+
+
+def head_extra(href):
+    """Tell search engines which address is the real one, and keep the 404 page out of results."""
+    if href == "404.html":
+        return '  <meta name="robots" content="noindex">'
+    return f'  <link rel="canonical" href="{page_url(href)}">' if SITE_URL else ""
+
+
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
+    body = re.sub(r"\{\{photos:([\w-]+)(?:\|(\w+))?\}\}", lambda m: photo_figure(m.group(1), m.group(2) or "portrait"), body)
+    body = body.replace("{{calendar_csv}}", SITE.get("calendar_sheet_csv", ""))
     if "{{calendar_json}}" in body:
         body = body.replace("{{calendar_json}}", json.dumps(load_calendar(), ensure_ascii=False).replace("</", "<\\/"))
     if "{{targets_json}}" in body:
@@ -152,6 +170,7 @@ def render(href, meta, body):
   <title>{e(title)}</title>
   <meta name="google-site-verification" content="7sBmbyAP_0UXdQGi2bc2g3AXxcszT0C58m7RP-GwuXo">
   <meta name="description" content="{e(meta.get("description", ""))}">
+{head_extra(href)}
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -161,7 +180,7 @@ def render(href, meta, body):
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="index.html">
+      <a class="brand" href="./">
         <img src="assets/img/eka-logo.png" alt="" width="56" height="56">
         <span>English Kettlebell Association</span>
       </a>
@@ -298,13 +317,72 @@ def geocode(postcode, town_only):
 
 
 def find_clubs_file():
-    """data/clubs.xlsx, matched without worrying about capital letters (Clubs.xlsx, EKA_clubs.xlsx...)."""
-    folder = ROOT / "data"
-    if not folder.exists():
-        return None
-    for p in sorted(folder.iterdir()):
-        if p.suffix.lower() == ".xlsx" and "club" in p.name.lower() and not p.name.startswith("~$"):
-            return p
+    """content/clubs.xlsx, matched without worrying about capital letters (Clubs.xlsx, EKA_clubs.xlsx...)."""
+    return find_sheet("club")
+
+
+PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
+PHOTOS = {}   # set name -> list of {"src", "alt"}
+
+
+def build_photos():
+    """Every folder in content/photos is a photo set. Each photo is resized, turned the right way up and
+    stripped of hidden details such as GPS location, then published. The file name becomes the
+    description read out by screen readers, so name photos in plain words, e.g.
+    'Hannah lifting for England at the IKMF Games.jpg'."""
+    root = CONTENT / "photos"
+    if not root.exists():
+        return
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "pillow"], check=False)
+        from PIL import Image, ImageOps
+    out_root = OUT / "assets" / "img" / "photos"
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        items = []
+        for f in sorted(folder.iterdir()):
+            if f.suffix.lower() not in PHOTO_TYPES or f.name.startswith("."):
+                continue
+            slug = re.sub(r"[^a-z0-9]+", "-", f.stem.lower()).strip("-")[:80] or "photo"
+            dest = out_root / folder.name.lower() / (slug + ".jpg")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                with Image.open(f) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGB")
+                    im.thumbnail((1400, 1400), Image.LANCZOS)
+                    im.save(dest, "JPEG", quality=80, optimize=True, progressive=True)   # saved without EXIF/GPS data
+            except Exception as ex:
+                print(f"  photo skipped, couldn't open {folder.name}/{f.name}: {ex}")
+                continue
+            alt = f.stem if " " in f.stem else re.sub(r"[-_]+", " ", f.stem)   # "hannah-at-games" -> "hannah at games"
+            alt = re.sub(r"\s+", " ", alt).strip()
+            items.append({"src": f"assets/img/photos/{folder.name.lower()}/{slug}.jpg", "alt": alt})
+        PHOTOS[folder.name.lower()] = items
+        print(f"Photos: {len(items)} in '{folder.name}'")
+
+
+def photo_figure(name, shape):
+    """HTML for a rotating photo from one set; a different photo is picked on each visit."""
+    items = PHOTOS.get(name.lower(), [])
+    if not items:
+        print(f"  WARNING: no photos in content/photos/{name} - photo left out")
+        return ""
+    data = html.escape(json.dumps(items, ensure_ascii=False), quote=True)
+    first = items[0]
+    return (f'<figure class="rotator {shape}" data-rotate="{data}">\n'
+            f'          <img src="{first["src"]}" alt="{e(first["alt"])}" loading="lazy">\n'
+            f'        </figure>')
+
+
+def find_sheet(word):
+    """The first spreadsheet in content/ (or the old data/ folder) whose name contains `word`."""
+    for folder in (CONTENT, ROOT / "data"):
+        if folder.exists():
+            for p in sorted(folder.glob("*.xlsx")):
+                if word in p.name.lower() and not p.name.startswith("~$"):
+                    return p
     return None
 
 
@@ -312,7 +390,7 @@ def load_clubs():
     """Read the clubs spreadsheet and return the clubs to show on the website."""
     path = find_clubs_file()
     if not path:
-        print("WARNING: no clubs spreadsheet found in data/ - the Clubs page will be empty")
+        print("WARNING: no clubs spreadsheet found in content/ - the Clubs page will be empty")
         return []
     try:
         from openpyxl import load_workbook
@@ -405,10 +483,9 @@ def club_cards(clubs):
 def load_calendar():
     """Read the competition calendar spreadsheet (data/*calendar*.xlsx) into a list of events."""
     import datetime as dt
-    folder = ROOT / "data"
-    path = next((p for p in sorted(folder.glob("*.xlsx")) if "calendar" in p.name.lower() and not p.name.startswith("~$")), None) if folder.exists() else None
+    path = find_sheet("calendar")
     if not path:
-        print("WARNING: no calendar spreadsheet found in data/")
+        print("WARNING: no calendar spreadsheet found in content/")
         return []
     try:
         from openpyxl import load_workbook
@@ -443,6 +520,8 @@ def load_calendar():
             "start": rec["start date"], "end": rec.get("end date"),
             "venue": rec.get("venue"), "town": rec.get("town or city"), "country": rec.get("country"),
             "lifts": rec.get("lifts / events"), "fees": rec.get("entry fees (short summary)"),
+            "timetable": rec.get("timetable"),
+            "tbc": bool(re.search(r"follow|tbc|to be confirmed", str(rec.get("details") or ""), re.I)),
             "regOpen": rec.get("registration opens"), "regClose": rec.get("registration closes"),
             "track": (rec.get("selection track") or "TBC"), "qual": rec.get("qualification needed"),
             "ekaDeadline": rec.get("eka entry and payment deadline"), "ekaFee": rec.get("fee payable to the eka"),
@@ -474,7 +553,7 @@ def load_targets():
     """Read the qualification targets spreadsheet into a compact list for the 'Find your target' tool.
     One row per federation / sex / category / lift / kettlebell / bodyweight."""
     import decimal
-    path = SRC / "assets" / "docs" / "eka-qualification-targets.xlsx"
+    path = find_sheet("target")
     if not path.exists():
         print("WARNING: qualification targets spreadsheet not found")
         return []
@@ -534,7 +613,7 @@ def coming_soon(section):
       <div class="wrap prose">
         <h2>Coming soon</h2>
         <p>We’re building this part of the site. Follow the EKA on Facebook or Instagram to hear when it goes live.</p>
-        <p><a href="index.html">Back to the home page</a></p>
+        <p><a href="./">Back to the home page</a></p>
       </div>
     </section>
 '''
@@ -549,6 +628,18 @@ def main():
             shutil.copy(SRC / f, OUT / f)
     (OUT / ".nojekyll").touch()
 
+    # Documents (PDFs etc.) in content/documents are published at assets/docs/<same name>
+    docs = OUT / "assets" / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    if (CONTENT / "documents").exists():
+        for f in sorted((CONTENT / "documents").iterdir()):
+            if f.is_file() and not f.name.startswith((".", "~$")):
+                shutil.copy(f, docs / f.name)
+    targets = find_sheet("target")
+    if targets:
+        shutil.copy(targets, docs / "eka-qualification-targets.xlsx")   # the download link on the Qualify page
+    build_photos()
+
     built = set()
     for path in sorted((SRC / "pages").glob("*.html")):
         meta, body = read_page(path)
@@ -562,6 +653,13 @@ def main():
                 meta, body = coming_soon(s)
                 (OUT / s["href"]).write_text(open_in_new_tab(render(s["href"], meta, body)), encoding="utf-8")
                 built.add(s["href"])
+    # Sitemap and robots.txt so search engines find every page at its official address
+    if SITE_URL:
+        urls = sorted((h for h in built if h != "404.html"), key=lambda h: (h != "index.html", h))
+        (OUT / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"  <url><loc>{page_url(h)}</loc></url>\n" for h in urls) + "</urlset>\n", encoding="utf-8")
+        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     print(f"Built {len(built)} pages into {OUT}")
 
 
