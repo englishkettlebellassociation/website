@@ -25,6 +25,32 @@ policy and the constitution. **To replace a document, upload the new version wit
 file name** and every link to it keeps working. A document with a new name won't be linked
 from any page until someone adds the link.
 
+## Ranked athletes' certificates
+
+Each folder in `certificates/` is one athlete, and the **folder name is the name shown on the
+website**, e.g. `certificates/Simon Tarrant`. Every image in the folder is one of their certificates.
+Nothing else needs changing: new athletes and certificates appear on the **Ranked athletes** page
+automatically.
+
+**To add an athlete:** open `certificates`, click **Add file → Upload files**, and drag in a folder
+named after the athlete with their certificates inside (Chrome or Edge on a computer). Commit.
+**To add a certificate to an existing athlete:** open their folder, **Add file → Upload files**, commit.
+
+- **Name each certificate file to describe it**, as it's shown as the caption, e.g.
+  `IKMF World Record, Games double strict push press, 2026.jpg`.
+- **Badges on the lifter's card are added automatically.** A trophy appears if any certificate is a
+  record, and a rosette if any is a rank. The website decides from the file name (or subfolder name):
+  - **Record:** the word `record`, e.g. `WKSF World Record, one arm snatch 30, 2025.jpg`
+  - **Rank:** the word `rank`, or `CMS`, `MS`, `MSIC`, `MSWC`, `MSEC`, `Master of Sport` or `Candidate`,
+    e.g. `IUKL CMS long cycle 2026.jpg`
+  - Or simply put certificates in subfolders named `Records` and `Ranks` inside the lifter's folder.
+  - A lifter with neither shows their initials instead.
+- **To set the order**, start file names with a number: `1 WKSF ...`, `2 IKMF ...`. The number isn't shown.
+  Without numbers, certificates are in alphabetical order.
+- JPG or PNG, straight from a scan or phone; the website resizes them. Keep a certificate's name
+  readable: a phone photo taken square-on in good light works fine.
+- Only add certificates that athletes have sent or agreed to, and remove them if asked.
+
 ## Photos
 
 Each folder in `photos/` is a set. The website shows a different photo from the set each time

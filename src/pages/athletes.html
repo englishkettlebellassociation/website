@@ -1,0 +1,180 @@
+---
+title: Ranked athletes
+lede: Celebrating England lifters who have earned official ranks and records from the international federations.
+description: England kettlebell sport lifters awarded official IKMF, IUKL and WKSF ranks, and European and World records, with their certificates.
+section: records
+---
+    <section class="section">
+      <div class="wrap">
+        <div class="ath-tools">
+          <label class="ath-search">
+            <span>Find a lifter</span>
+            <input type="search" id="ath-search" placeholder="Start typing a name" autocomplete="off">
+          </label>
+        </div>
+        <p class="ath-status" id="ath-status" role="status">Tap a name to see their certificates.</p>
+        {{athletes_cards}}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap prose">
+        <h2>Add your certificates</h2>
+        <p>Been awarded an official rank or record by the IKMF, IUKL or WKSF while representing England? Email a photo or scan of each certificate (JPG or PNG) to <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a> and we’ll add you. You can ask us to remove your certificates at any time.</p>
+      </div>
+    </section>
+
+    <dialog class="deck-dialog" id="deck-dialog" aria-labelledby="deck-name">
+      <div class="deck-head">
+        <h2 id="deck-name"></h2>
+        <button type="button" class="deck-close" id="deck-close" aria-label="Close">×</button>
+      </div>
+      <div class="deck" id="deck" aria-roledescription="carousel"></div>
+      <div class="deck-foot">
+        <button type="button" class="deck-btn" id="deck-prev" aria-label="Previous certificate">‹</button>
+        <div class="deck-info">
+          <p class="deck-caption" id="deck-caption" aria-live="polite"></p>
+          <p class="deck-meta"><span id="deck-count"></span> · <a id="deck-full" href="#" target="_blank" rel="noopener">Open full size</a> · <button type="button" class="deck-share" id="deck-share">Share</button></p>
+        </div>
+        <button type="button" class="deck-btn" id="deck-next" aria-label="Next certificate">›</button>
+      </div>
+    </dialog>
+
+    <script>
+      (function () {
+        var athletes = {{athletes_json}};
+        var grid = document.getElementById('ath-grid');
+        var status = document.getElementById('ath-status');
+        var search = document.getElementById('ath-search');
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ---------- search ----------
+        search.addEventListener('input', function () {
+          var q = search.value.trim().toLowerCase(), shown = 0;
+          grid.querySelectorAll('.ath').forEach(function (li) {
+            var ok = !q || li.getAttribute('data-search').indexOf(q) >= 0;
+            li.hidden = !ok; if (ok) shown++;
+          });
+          status.textContent = !q ? 'Tap a name to see their certificates.' : shown ? 'Tap a name to see their certificates.' : 'No lifters match that name.';
+        });
+
+        // ---------- the deck of certificates ----------
+        var dlg = document.getElementById('deck-dialog'), deck = document.getElementById('deck');
+        var cap = document.getElementById('deck-caption'), count = document.getElementById('deck-count'), full = document.getElementById('deck-full');
+        var cards = [], order = [], current = null, busy = false, opener = null;
+
+        function layout() {
+          // the top card is flat; up to three behind it fan out slightly, like a hand of cards
+          order.forEach(function (ci, pos) {
+            var c = cards[ci];
+            c.style.zIndex = String(100 - pos);
+            c.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+            c.tabIndex = pos === 0 ? 0 : -1;
+            if (pos === 0) c.style.transform = 'translate(-50%, -50%)';
+            else if (pos <= 3) c.style.transform = 'translate(-50%, -50%) translate(' + (pos * 10) + 'px, ' + (pos * 8) + 'px) rotate(' + (pos % 2 ? 3 : -2.5) * pos / 1.5 + 'deg) scale(' + (1 - pos * 0.03) + ')';
+            else c.style.transform = 'translate(-50%, -50%) scale(0.9)';
+            c.style.opacity = pos <= 3 ? '1' : '0';
+          });
+          var top = current.certs[order[0]];
+          cap.textContent = top.caption;
+          count.textContent = (order[0] + 1) + ' of ' + current.certs.length;
+          full.href = top.src;
+          var single = current.certs.length < 2;
+          document.getElementById('deck-prev').hidden = single; document.getElementById('deck-next').hidden = single;
+        }
+        function size() {
+          // Every certificate sits on the same size "sheet of A4", like a pile of printed certificates.
+          // The sheets are landscape on wide screens and portrait on tall ones, so they're as big as possible.
+          var W = deck.clientWidth - 56, H = deck.clientHeight - 56, A4 = Math.SQRT2;
+          var landscape = W / H >= 1;
+          var w = landscape ? Math.min(W, H * A4) : Math.min(W, H / A4);
+          var h = landscape ? w / A4 : w * A4;
+          cards.forEach(function (c) { c.style.width = Math.round(w) + 'px'; c.style.height = Math.round(h) + 'px'; });
+        }
+        function go(dir) {
+          if (busy || order.length < 2) return;
+          if (dir > 0) {
+            var top = cards[order[0]];
+            if (reduce) { order.push(order.shift()); layout(); return; }
+            busy = true;
+            top.style.transform = 'translate(-50%, -50%) translate(115%, -6%) rotate(14deg)';
+            top.style.opacity = '0';
+            setTimeout(function () { order.push(order.shift()); top.style.transition = 'none'; layout();
+              top.offsetWidth; top.style.transition = ''; busy = false; }, 320);
+          } else {
+            var last = order.pop(); order.unshift(last);
+            var c = cards[last];
+            if (reduce) { layout(); return; }
+            busy = true;
+            c.style.transition = 'none'; c.style.zIndex = '101';
+            c.style.transform = 'translate(-50%, -50%) translate(-115%, -6%) rotate(-14deg)'; c.style.opacity = '0';
+            c.offsetWidth; c.style.transition = '';
+            layout(); setTimeout(function () { busy = false; }, 320);
+          }
+        }
+        function open(i, fromLink) {
+          current = athletes[i]; opener = fromLink || null;
+          document.getElementById('deck-name').textContent = current.name;
+          deck.innerHTML = ''; cards = []; order = [];
+          current.certs.forEach(function (c, k) {
+            var card = document.createElement('button');
+            card.type = 'button'; card.className = 'deck-card';
+            card.setAttribute('aria-label', c.caption + (current.certs.length > 1 ? '. Select for the next certificate.' : ''));
+            var img = document.createElement('img');
+            img.src = c.src; img.alt = c.caption; img.decoding = 'async';
+            if (k > 3) img.loading = 'lazy';
+            card.appendChild(img);
+            card.addEventListener('click', function () { if (swiped) { swiped = false; return; } go(1); });
+            deck.appendChild(card); cards.push(card); order.push(k);
+          });
+          if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+          document.body.classList.add('menu-open');
+          size(); layout();
+          if (history.replaceState) history.replaceState(null, '', '#' + current.slug);
+          cards[0].focus();
+        }
+        function close() {
+          if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+        }
+        dlg.addEventListener('close', function () {
+          document.body.classList.remove('menu-open');
+          if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+          if (opener) opener.focus();
+        });
+        dlg.addEventListener('click', function (ev) { if (ev.target === dlg) close(); });   // click outside
+        document.getElementById('deck-close').addEventListener('click', close);
+        document.getElementById('deck-next').addEventListener('click', function () { go(1); });
+        document.getElementById('deck-prev').addEventListener('click', function () { go(-1); });
+        dlg.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); }
+          if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); }
+        });
+        // swipe on phones
+        var sx = null, swiped = false;
+        deck.addEventListener('pointerdown', function (ev) { sx = ev.clientX; });
+        deck.addEventListener('pointerup', function (ev) {
+          if (sx === null) return; var dx = ev.clientX - sx; sx = null;
+          if (Math.abs(dx) > 50) { swiped = true; setTimeout(function () { swiped = false; }, 400); go(dx < 0 ? 1 : -1); }
+        });
+        // Share a link straight to this lifter's certificates (phone share sheet, or copy the link)
+        document.getElementById('deck-share').addEventListener('click', function () {
+          var btn = this, url = location.origin + location.pathname + '#' + current.slug;
+          if (navigator.share) { navigator.share({ title: current.name + ' – English Kettlebell Association', url: url }).catch(function () {}); return; }
+          (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+            btn.textContent = 'Link copied'; setTimeout(function () { btn.textContent = 'Share'; }, 2000);
+          }).catch(function () { window.prompt('Copy this link:', url); });
+        });
+        window.addEventListener('resize', function () { if (current && dlg.open) size(); });
+
+        grid.querySelectorAll('.ath-card').forEach(function (a) {
+          a.addEventListener('click', function (ev) { ev.preventDefault(); open(+a.getAttribute('data-i'), a); });
+        });
+        // a link straight to a lifter, e.g. athletes.html#simon-tarrant, opens their certificates
+        var h = decodeURIComponent(location.hash.slice(1));
+        athletes.forEach(function (a, i) { if (a.slug === h) open(i, document.getElementById(a.slug)); });
+        window.addEventListener('hashchange', function () {
+          var k = decodeURIComponent(location.hash.slice(1));
+          athletes.forEach(function (a, i) { if (a.slug === k && !(dlg.open && current === a)) open(i, document.getElementById(a.slug)); });
+        });
+      })();
+    </script>

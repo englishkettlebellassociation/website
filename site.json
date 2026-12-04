@@ -42,7 +42,15 @@
       "id": "records",
       "title": "Records",
       "href": "records.html",
-      "summary": "England results, ranks and records for every discipline, and how to submit a new result."
+      "summary": "England records, ranked athletes and their certificates, and how to submit a new result.",
+      "overview_title": "England records",
+      "children": [
+        {
+          "title": "Ranked athletes",
+          "href": "athletes.html",
+          "summary": "England lifters awarded official federation ranks and records, with their certificates."
+        }
+      ]
     },
     {
       "id": "clubs",

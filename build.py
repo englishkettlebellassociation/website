@@ -86,7 +86,7 @@ def subnav_html(section, current_href):
     live = [c for c in section.get("children", []) if not c.get("upcoming")]
     if not live:
         return ""
-    links = [(section["href"], f'{section["title"]} overview' if section["id"] != "about" else "About the EKA")]
+    links = [(section["href"], section.get("overview_title") or (f'{section["title"]} overview' if section["id"] != "about" else "About the EKA"))]
     links += [(c["href"], c["title"]) for c in live]
     items = "".join(
         f'<li><a href="{h}"{" aria-current=\"page\"" if h == current_href else ""}>{e(t)}</a></li>'
@@ -118,6 +118,11 @@ def render(href, meta, body):
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
     body = re.sub(r"\{\{photos:([\w-]+)(?:\|(\w+))?\}\}", lambda m: photo_figure(m.group(1), m.group(2) or "portrait"), body)
     body = body.replace("{{calendar_csv}}", SITE.get("calendar_sheet_csv", ""))
+    if "{{athletes" in body:
+        slim = [{"name": a["name"], "slug": a["slug"], "certs": a["certs"]} for a in ATHLETES]
+        body = body.replace("{{athletes_json}}", json.dumps(slim, ensure_ascii=False).replace("</", "<\\/"))
+        body = body.replace("{{athletes_cards}}", athlete_cards())
+        body = body.replace("{{athletes_count}}", str(len(ATHLETES)))
     if "{{calendar_json}}" in body:
         body = body.replace("{{calendar_json}}", json.dumps(load_calendar(), ensure_ascii=False).replace("</", "<\\/"))
     if "{{targets_json}}" in body:
@@ -361,6 +366,125 @@ def build_photos():
             items.append({"src": f"assets/img/photos/{folder.name.lower()}/{slug}.jpg", "alt": alt})
         PHOTOS[folder.name.lower()] = items
         print(f"Photos: {len(items)} in '{folder.name}'")
+
+
+ATHLETES = []   # filled by build_certificates()
+
+# Words that mark a rank certificate (in the file name, or a subfolder such as "Ranks")
+RANK_WORDS = re.compile(r"\brank|\bmswc\b|\bmsic\b|\bmsec\b|\bcms\b|\bms\b|master of sport|candidate", re.I)
+
+
+def cert_kind(rel_path):
+    """'record', 'rank' or '' for a certificate, from its subfolder and file name."""
+    text = " ".join(rel_path.parts)
+    if re.search(r"record", text, re.I):
+        return "record"
+    if RANK_WORDS.search(text):
+        return "rank"
+    return ""
+
+
+BADGES = {
+    # a rosette for ranks; a trophy for records (both drawn here, no images needed)
+    "rank": ('Ranked', '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 27 9 44l7-3 4 6 5-17zM33 27l6 17-7-3-4 6-5-17z" fill="#c8102e"/>'
+             '<circle cx="24" cy="19" r="15" fill="#0c3b5e"/><circle cx="24" cy="19" r="10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2.2"/>'
+             '<path d="m24 12 2.1 4.4 4.8.6-3.5 3.3.9 4.7L24 22.7 19.7 25l.9-4.7-3.5-3.3 4.8-.6z" fill="#fff"/></svg>'),
+    "record": ('Record holder', '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 7h20v10c0 7-4.5 12-10 12S14 24 14 17z" fill="#c9971c"/>'
+               '<path d="M14 10H7c0 7 3 10 8 10.5M34 10h7c0 7-3 10-8 10.5" fill="none" stroke="#c9971c" stroke-width="3" stroke-linecap="round"/>'
+               '<path d="M21 28h6v6h-6z" fill="#a87a10"/><rect x="15" y="34" width="18" height="6" rx="1.5" fill="#0c3b5e"/>'
+               '<path d="m24 11 1.6 3.3 3.6.5-2.6 2.5.6 3.6L24 19.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>'),
+}
+FEDS = ("IKMF", "IUKL", "WKSF")
+
+
+def build_certificates():
+    """Every folder in content/certificates is one athlete, named after the folder
+    (e.g. content/certificates/Simon Tarrant). Every image in it is a certificate; its file name is
+    the caption, e.g. 'WKSF World Record, one arm snatch 30, 2025.jpg'. Start a file name with a
+    number ('1 ...', '2 ...') to set the order; the number isn't shown.
+    Optional extras in the folder: a photo of the athlete named 'photo.jpg' (or 'profile.jpg'),
+    and 'about.txt' with one short line such as their club."""
+    root = CONTENT / "certificates"
+    if not root.exists():
+        return
+    from PIL import Image, ImageOps
+    out_root = OUT / "assets" / "img" / "certificates"
+    for folder in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        name = re.sub(r"\s+", " ", folder.name.replace("_", " ")).strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "athlete"
+        certs, photo, about = [], None, ""
+        files = sorted((f for f in folder.rglob("*") if f.is_file() and not any(p.startswith(".") for p in f.relative_to(folder).parts)),
+                       key=lambda f: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", str(f.relative_to(folder)))])
+        for f in files:
+            if f.name.startswith((".", "~$")):
+                continue
+            if f.name.lower() == "about.txt":
+                about = f.read_text(encoding="utf-8", errors="ignore").strip().splitlines()[0][:140] if f.stat().st_size else ""
+                continue
+            if f.suffix.lower() not in PHOTO_TYPES:
+                continue
+            is_photo = f.stem.lower() in ("photo", "profile", "headshot")
+            rel = f.relative_to(folder).with_suffix("")
+            fslug = re.sub(r"[^a-z0-9]+", "-", str(rel).lower()).strip("-")[:80] or "certificate"
+            dest = out_root / slug / (fslug + ".jpg")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                with Image.open(f) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGB")
+                    if is_photo:
+                        im = ImageOps.fit(im, (320, 320), Image.LANCZOS, centering=(0.5, 0.35))
+                    else:
+                        im.thumbnail((1800, 1800), Image.LANCZOS)   # big enough to read the small print
+                    im.save(dest, "JPEG", quality=82, optimize=True, progressive=True)
+                    w, h = im.size
+            except Exception as ex:
+                print(f"  certificate skipped, couldn't open {folder.name}/{f.name}: {ex}")
+                continue
+            src = f"assets/img/certificates/{slug}/{fslug}.jpg"
+            if is_photo:
+                photo = src
+                continue
+            caption = re.sub(r"^\s*\d+\s*[-_.)]?\s*", "", f.stem)          # drop an ordering number
+            caption = caption if " " in caption else re.sub(r"[-_]+", " ", caption)
+            caption = re.sub(r"\s+", " ", caption).strip()
+            up = caption.upper()
+            certs.append({"src": src, "w": w, "h": h, "caption": caption, "kind": cert_kind(rel),
+                          "fed": next((x for x in FEDS if x in up), ""),
+                          "record": "World record" if "WORLD RECORD" in up else ("European record" if "EUROPEAN RECORD" in up else "")})
+        if not certs:
+            print(f"  athlete '{name}' has no certificates yet - not shown")
+            continue
+        parts = name.split()
+        ATHLETES.append({"name": name, "slug": slug, "photo": photo, "about": about, "certs": certs,
+                         "feds": [x for x in FEDS if any(c["fed"] == x for c in certs)],
+                         "records": sorted({c["record"] for c in certs if c["record"]}),
+                         "kinds": [k for k in ("rank", "record") if any(c["kind"] == k for c in certs)],
+                         "sort": (parts[-1].lower(), name.lower())})
+    ATHLETES.sort(key=lambda a: a["sort"])
+    print(f"Certificates: {len(ATHLETES)} athletes, {sum(len(a['certs']) for a in ATHLETES)} certificates")
+
+
+def athlete_cards():
+    """The athlete grid: each lifter's name with a rank and/or record badge (initials if neither).
+    Written into the page so it works without JavaScript and search engines see it."""
+    out = []
+    for i, a in enumerate(ATHLETES):
+        if a["kinds"]:
+            face = '<span class="ath-badges">' + "".join(
+                f'<span class="ath-badge ath-badge-{k}" title="{BADGES[k][0]}">{BADGES[k][1]}<span class="sr-only">{BADGES[k][0]}</span></span>'
+                for k in a["kinds"]) + '</span>'
+        else:
+            initials = "".join(w[0] for w in a["name"].split()[:1] + a["name"].split()[-1:]).upper()
+            face = f'<span class="ath-photo ath-initials" aria-hidden="true">{e(initials)}</span>'
+        out.append(f'''<li class="ath" data-search="{e(a["name"].lower())}">
+            <a class="ath-card" id="{a["slug"]}" href="{a["certs"][0]["src"]}" data-i="{i}">
+              <span class="ath-name">{e(a["name"])}</span>
+              {face}
+            </a>
+          </li>''')
+    key = ('<p class="ath-key">' + " ".join(f'<span class="ath-key-item"><span class="ath-badge ath-badge-{k}">{BADGES[k][1]}</span>'
+           f'{"Holds an official rank" if k == "rank" else "Holds a European or World record"}</span>' for k in ("rank", "record")) + '</p>')
+    return key + '\n        <ul class="ath-grid" id="ath-grid">\n' + "\n".join(out) + "\n        </ul>"
 
 
 def photo_figure(name, shape):
@@ -639,6 +763,7 @@ def main():
     if targets:
         shutil.copy(targets, docs / "eka-qualification-targets.xlsx")   # the download link on the Qualify page
     build_photos()
+    build_certificates()
 
     built = set()
     for path in sorted((SRC / "pages").glob("*.html")):
