@@ -42,9 +42,14 @@
       "id": "records",
       "title": "Records",
       "href": "records.html",
-      "summary": "England records, ranked athletes and their certificates, and how to submit a new result.",
+      "summary": "EKA ranks, England records, ranked athletes and their certificates, and how to submit a new result.",
       "overview_title": "England records",
       "children": [
+        {
+          "title": "EKA ranks",
+          "href": "ranks.html",
+          "summary": "Regional, National, CMS and MS ranks in every lift, the EKA titles, and how to apply for a certificate."
+        },
         {
           "title": "Ranked athletes",
           "href": "athletes.html",

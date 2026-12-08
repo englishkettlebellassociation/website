@@ -659,3 +659,51 @@ details > *:not(summary) { margin-top: 0; }
 .ath-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0 0 1rem; color: var(--steel); font-size: 0.95rem; }
 .ath-key-item { display: inline-flex; align-items: center; gap: 0.45rem; }
 .ath-key .ath-badge { width: 1.7rem; height: 1.7rem; }
+
+/* EKA ranks. Bells use the traced Wolverson GS outline as a mask, so they can take any colour. */
+.rk-bell { display: block; aspect-ratio: 400 / 520; background: currentColor;
+  -webkit-mask: url("../img/gs-kettlebell.svg") center / contain no-repeat; mask: url("../img/gs-kettlebell.svg") center / contain no-repeat; }
+.rk-regional { --rk: #2f7fb8; }
+.rk-natam { --rk: #e0677b; }
+.rk-natpro { --rk: #c8102e; }
+.rk-cms { --rk: #0c3b5e; }
+.rk-ms { --rk: #b8901c; }
+@media (prefers-color-scheme: dark) { .rk-cms { --rk: #8fc1e8; } .rk-natpro { --rk: #ff5a6e; } .rk-natam { --rk: #ff9aa9; } .rk-ms { --rk: #e6c55a; } }
+.rk-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; align-items: end; }
+.rk-step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; color: var(--rk); }
+.rk-step .rk-bell { width: 56px; margin-bottom: 0.4rem; }
+.rk-natam .rk-bell { width: 66px; } .rk-natpro .rk-bell { width: 78px; } .rk-cms .rk-bell { width: 90px; } .rk-ms .rk-bell { width: 104px; }
+.rk-step strong { font: 700 1.2rem/1.2 var(--display); color: var(--ink); }
+.rk-step span:last-child { color: var(--steel); font-size: 0.95rem; max-width: 16rem; }
+@media (max-width: 760px) { .rk-steps { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 460px) { .rk-steps { grid-template-columns: repeat(2, 1fr); } }
+.rk-line { grid-template-columns: 1fr auto; }
+.rk-ladder { grid-column: 1 / -1; list-style: none; margin: 0.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+.rk-cell { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0.35rem 0.2rem 0.4rem; border-radius: 6px; border-top: 3px solid var(--rk); background: var(--chalk); }
+.rk-name { font-size: 0.75rem; font-weight: 600; color: var(--steel); text-transform: uppercase; letter-spacing: 0.04em; }
+.rk-num { font: 700 1.45rem/1.1 var(--display); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.rk-sub { font-size: 0.75rem; color: var(--steel); }
+@media (max-width: 480px) { .rk-name { font-size: 0.68rem; letter-spacing: 0; } .rk-num { font-size: 1.3rem; } }
+.rk-sub.is-over { color: var(--red); font-weight: 600; }
+.rk-cell.is-got { background: color-mix(in srgb, var(--rk) 14%, var(--surface)); }
+.rk-cell.is-best { box-shadow: inset 0 0 0 2px var(--rk); }
+.rk-cell.is-best::after { content: "✓"; position: absolute; bottom: 0.2rem; right: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--rk); }
+.rk-result { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.9rem; font-weight: 600; color: var(--steel); }
+.rk-result.is-got { color: var(--ink); }
+.rk-proposed { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; color: #6d4300; }
+@media (prefers-color-scheme: dark) { .rk-proposed { color: #f3c879; } }
+.finder-field.is-muted input { opacity: 0.6; }
+.rk-titles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.rk-title { position: relative; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid #b8901c; border-radius: 8px; padding: 1.1rem 1.2rem 0.6rem 5rem; }
+.rk-title .rk-bell { position: absolute; left: 1.1rem; top: 1.2rem; width: 2.8rem; color: #b8901c; }
+.rk-title h3 { margin: 0; }
+.rk-title-name { margin: 0.1rem 0 0.5rem; color: var(--steel); font-weight: 600; }
+.rk-min { margin-top: 0.15rem; font-size: 0.72rem; }
+.rk-min .kb-chip { padding: 0 0.35rem; }
+.rk-card { margin-bottom: 1rem; }
+.rk-card h3 { margin: 0; font-family: var(--display); font-size: 1.35rem; }
+.rk-sub { text-align: center; line-height: 1.2; margin-top: 0.15rem; }
+@media (max-width: 480px) { .rk-ladder { gap: 0.2rem; } .rk-cell { padding: 0.3rem 0.1rem; } .rk-min { font-size: 0.65rem; } .rk-sub { font-size: 0.7rem; } }
+.tl-panel table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.tl-panel th, .tl-panel td { padding: 0.2rem 0.3rem; text-align: right; border-bottom: 1px solid rgba(255,255,255,.15); }
+.tl-panel th[scope="row"], .tl-panel thead th:first-child { text-align: left; }

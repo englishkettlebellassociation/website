@@ -142,6 +142,8 @@ def render(href, meta, body):
             packed.append(item)
         data = {"k": keys, "v": lookup, "r": packed}
         body = body.replace("{{targets_json}}", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+    if "{{ranks_json}}" in body:
+        body = body.replace("{{ranks_json}}", json.dumps(load_ranks(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     if "{{clubs" in body:
         clubs = load_clubs()
         body = body.replace("{{clubs_json}}", json.dumps(clubs, ensure_ascii=False).replace("</", "<\\/"))
@@ -731,6 +733,48 @@ def load_targets():
     return out
 
 
+def load_ranks():
+    """Read the EKA ranks spreadsheet (content/eka-ranks.xlsx) for the 'Find your ranks' tool.
+    Only the inputs are read: National (Amateur) and National (Pro) points, the multipliers on 'Rank steps'
+    and the 'Minimum kettlebells' table. The other ranks and the reps are worked out on the page."""
+    path = find_sheet("rank")
+    if not path:
+        print("WARNING: EKA ranks spreadsheet not found")
+        return {}
+    from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True)
+    steps = {"regional": 0.8, "cms": 1.25, "ms": 1.5}
+    for name, mult, *_ in wb["Rank steps"].iter_rows(min_row=2, values_only=True):
+        n = str(name or "").lower()
+        for k in steps:
+            if k in n and isinstance(mult, (int, float)):
+                steps[k] = float(mult)
+    minkb = {}
+    for r in wb["Minimum kettlebells"].iter_rows(min_row=2, values_only=True):
+        if r[0] and "|" in str(r[0]) and all(isinstance(v, (int, float)) for v in r[4:9]):
+            minkb[str(r[0])] = [int(v) for v in r[4:9]]
+    rows = list(wb["All ranks"].iter_rows(values_only=True))
+    head = [str(h or "").strip().lower() for h in rows[0]]
+    col = {h: i for i, h in enumerate(head)}
+    keys = ["lift", "sex", "age group", "bodyweight", "kettlebell rule", "how national rank was set"]
+    lookup = {k: [] for k in keys}
+    index = {k: {} for k in keys}
+    packed = []
+    for r in rows[1:]:
+        am, pro = r[col["national (amateur) (points)"]], r[col["national (pro) (points)"]]
+        if not r[col["lift"]] or not isinstance(am, (int, float)) or not isinstance(pro, (int, float)):
+            continue
+        item = []
+        for k in keys:
+            v = str(r[col[k]] or "").strip()
+            if v not in index[k]:
+                index[k][v] = len(lookup[k]); lookup[k].append(v)
+            item.append(index[k][v])
+        packed.append(item + [round(float(am), 2), round(float(pro), 2)])
+    print(f"Ranks: {len(packed)} lift / age group / bodyweight tables for the Find your ranks tool")
+    return {"v": [lookup[k] for k in keys], "r": packed, "steps": steps, "minkb": minkb}
+
+
 def coming_soon(section):
     return {"title": section["title"], "lede": section["summary"], "section": section["id"],
             "description": section["summary"]}, '''    <section class="section">
@@ -762,6 +806,9 @@ def main():
     targets = find_sheet("target")
     if targets:
         shutil.copy(targets, docs / "eka-qualification-targets.xlsx")   # the download link on the Qualify page
+    ranks = find_sheet("rank")
+    if ranks:
+        shutil.copy(ranks, docs / "eka-ranks.xlsx")   # the download link on the EKA ranks page
     build_photos()
     build_certificates()
 
