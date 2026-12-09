@@ -751,12 +751,12 @@ def load_ranks():
                 steps[k] = float(mult)
     minkb = {}
     for r in wb["Minimum kettlebells"].iter_rows(min_row=2, values_only=True):
-        if r[0] and "|" in str(r[0]) and all(isinstance(v, (int, float)) for v in r[4:9]):
-            minkb[str(r[0])] = [int(v) for v in r[4:9]]
+        if r[0] and "|" in str(r[0]) and all(isinstance(v, (int, float)) for v in r[5:10]):
+            minkb[str(r[0])] = [int(v) for v in r[5:10]]
     rows = list(wb["All ranks"].iter_rows(values_only=True))
     head = [str(h or "").strip().lower() for h in rows[0]]
     col = {h: i for i, h in enumerate(head)}
-    keys = ["lift", "sex", "age group", "bodyweight", "kettlebell rule", "how national rank was set"]
+    keys = ["lift", "sex", "age group", "bodyweight", "kettlebell rule", "how national rank was set", "key"]
     lookup = {k: [] for k in keys}
     index = {k: {} for k in keys}
     packed = []
@@ -770,7 +770,7 @@ def load_ranks():
             if v not in index[k]:
                 index[k][v] = len(lookup[k]); lookup[k].append(v)
             item.append(index[k][v])
-        packed.append(item + [round(float(am), 2), round(float(pro), 2)])
+        packed.append(item + [int(round(am)), int(round(pro))])
     print(f"Ranks: {len(packed)} lift / age group / bodyweight tables for the Find your ranks tool")
     return {"v": [lookup[k] for k in keys], "r": packed, "steps": steps, "minkb": minkb}
 

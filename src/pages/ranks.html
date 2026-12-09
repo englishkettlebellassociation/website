@@ -15,7 +15,7 @@ section: records
           <li class="rk-step rk-cms"><span class="rk-bell" aria-hidden="true"></span><strong>CMS</strong><span>Candidate for Master of Sport: 25% beyond National (Pro).</span></li>
           <li class="rk-step rk-ms"><span class="rk-bell" aria-hidden="true"></span><strong>MS</strong><span>Master of Sport: 50% beyond National (Pro).</span></li>
         </ol>
-        <p class="small-print">For adults, the Pro ranks need 32kg (men) or 20kg (women), and National (Amateur) needs 24kg or 16kg. Lighter minimums apply from age 50 and 60. Age groups: Under 23, Open, 40–49, 50–59, 60–69, 70+, and Para.</p>
+        <p class="small-print">The minimum kettlebell depends on the length of the set and your age group. For Open lifters, the Pro ranks need 32kg (men) or 20kg (women) in 10 and 12-minute sets, 28kg or 16kg over 30 minutes, and 24kg or 12kg over 60 minutes. National (Amateur) is one kettlebell lighter. Minimums step down with age, and veterans (40 and over) earn EKA Vet CMS and EKA Vet MS on veteran kettlebells, alongside EKA CMS and MS in the Open age group. Age groups: Under 23, Open, 40–49, 50–59, 60–69, 70+, and Para.</p>
       </div>
     </section>
 
@@ -59,10 +59,12 @@ section: records
     <script>
       (function () {
         var D = {{ranks_json}};
-        var K = ['l', 's', 'a', 'w', 'r', 'n'];
-        var rows = D.r.map(function (x) { var o = {}; K.forEach(function (k, i) { o[k] = D.v[i][x[i]]; }); o.am = x[6]; o.pro = x[7]; return o; });
+        var K = ['l', 's', 'a', 'w', 'r', 'n', 'k'];
+        var rows = D.r.map(function (x) { var o = {}; K.forEach(function (k, i) { o[k] = D.v[i][x[i]]; }); o.am = x[7]; o.pro = x[8]; return o; });
         var COEF = { 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.20, 26: 4.74, 28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.10, 38: 8.91, 40: 9.78 };
         var RANKS = [['regional', 'Regional', 'EKA Regional Rank'], ['natam', 'National', 'EKA National Rank (Amateur)'], ['natpro', 'Pro', 'EKA National Rank (Pro)'], ['cms', 'CMS', 'EKA CMS'], ['ms', 'MS', 'EKA MS']];
+        var VET = ['40-49', '50-59', '60-69', '70+'];
+        function rankName(R, a, full) { var vet = VET.indexOf(a) >= 0 && (R[0] === 'cms' || R[0] === 'ms'); return full ? (vet ? R[2].replace('EKA ', 'EKA Vet ') : R[2]) : (vet ? 'Vet ' + R[1] : R[1]); }
         var AGE_ORDER = ['Under 23', 'Open', '40-49', '50-59', '60-69', '70+', 'Para'];
         var KB_COLOUR = { 8: 'pink', 12: 'blue', 16: 'yellow', 20: 'purple', 24: 'green', 28: 'orange', 32: 'red', 36: 'grey', 40: 'white' };
         var uid = 0;
@@ -123,10 +125,10 @@ section: records
         }
         function ladder(r) {
           var st = D.steps;
-          return { regional: r.am * st.regional, natam: r.am, natpro: r.pro, cms: r.pro * st.cms, ms: r.pro * st.ms };
+          return { regional: Math.round(r.am * st.regional), natam: r.am, natpro: r.pro, cms: Math.round(r.pro * st.cms), ms: Math.round(r.pro * st.ms) };
         }
-        function minkb(r) { return D.minkb[r.r + '|' + r.s + '|' + r.a] || null; }
-        function fmt(p) { return (Math.round(p * 10) / 10).toLocaleString('en-GB', { maximumFractionDigits: 1 }); }
+        function minkb(r) { return D.minkb[r.k] || null; }
+        function fmt(p) { return Math.round(p).toLocaleString('en-GB'); }
         function reps(p, kg) { return Math.ceil(p / COEF[kg] - 1e-6); }
         function chip(kg, dbl, plus) {
           var s = document.createElement('span'); s.className = 'kb-chip kb-' + kg;
@@ -156,13 +158,13 @@ section: records
           btn.querySelector('.sr-only').textContent = 'How these ranks are set: ' + r.l;
           var lad = ladder(r), mk = minkb(r), cap = repCap(r.l);
           var pts = null;
-          if (score !== null) pts = penta || !kg ? score : score * COEF[kg];
+          if (score !== null) pts = penta || !kg ? score : Math.round(score * COEF[kg] * 100) / 100;
           var box = document.createElement('ol'); box.className = 'rk-ladder';
           var best = null;
           RANKS.forEach(function (R, i) {
             var v = lad[R[0]], need = mk ? mk[i] : null;
             var cell = document.createElement('li'); cell.className = 'rk-cell rk-' + R[0];
-            var n = document.createElement('span'); n.className = 'rk-name'; n.textContent = R[1];
+            var n = document.createElement('span'); n.className = 'rk-name'; n.textContent = rankName(R, r.a);
             var num = document.createElement('span'); num.className = 'rk-num'; num.textContent = fmt(v);
             cell.appendChild(n); cell.appendChild(num);
             if (need) { var m = document.createElement('span'); m.className = 'rk-min'; m.appendChild(chip(need, dbl, true)); cell.appendChild(m); }
@@ -193,11 +195,11 @@ section: records
             var unit = penta || !kg ? ' points' : ' reps on ' + (dbl ? '2×' : '') + kg + 'kg (' + fmt(pts) + ' points)';
             if (best !== null) {
               box.children[best].classList.add('is-best');
-              res.textContent = score + unit + ' earns ' + RANKS[best][2] + '.';
+              res.textContent = score + unit + ' earns ' + rankName(RANKS[best], r.a, true) + '.';
               var nx = RANKS[best + 1];
               if (nx) {
                 var nv = lad[nx[0]], nk = mk ? mk[best + 1] : null;
-                res.textContent += ' Next: ' + nx[2] + (kg && !penta ? ', ' + (nk && kg < nk ? 'on ' + nk + 'kg or heavier' : reps(nv, kg) + ' reps') : ', ' + fmt(nv) + ' points') + '.';
+                res.textContent += ' Next: ' + rankName(nx, r.a, true) + (kg && !penta ? ', ' + (nk && kg < nk ? 'on ' + nk + 'kg or heavier' : reps(nv, kg) + ' reps') : ', ' + fmt(nv) + ' points') + '.';
               } else res.textContent += ' The top EKA rank: superb lifting!';
             } else {
               var need0 = mk ? mk[0] : null;
@@ -219,7 +221,7 @@ section: records
           var det = document.createElement('details'); det.className = 'target-table';
           var sm = document.createElement('summary'); sm.textContent = 'Reps for every rank on each kettlebell'; det.appendChild(sm);
           var t = document.createElement('table'); var hd = '<thead><tr><th scope="col">Kettlebell</th>';
-          RANKS.forEach(function (R) { hd += '<th scope="col">' + R[1] + '</th>'; }); t.innerHTML = hd + '</tr></thead>';
+          RANKS.forEach(function (R) { hd += '<th scope="col">' + rankName(R, r.a) + '</th>'; }); t.innerHTML = hd + '</tr></thead>';
           var tb = document.createElement('tbody');
           [8, 12, 16, 20, 24, 28, 32, 36, 40].forEach(function (k) {
             var tr = document.createElement('tr'); var td = document.createElement('th'); td.scope = 'row'; td.textContent = (r.r === 'double' ? '2×' : '') + k + 'kg'; tr.appendChild(td);
@@ -282,6 +284,7 @@ section: records
       <div class="wrap">
         <h2>EKA titles</h2>
         <p class="section-intro">For lifters who reach EKA Master of Sport across a whole discipline.</p>
+        <p>Veterans earn the Vet version of each title (EKA Vet DMGS, Vet DMML and Vet MKBP) with EKA Vet MS in place of EKA MS.</p>
         <div class="rk-titles">
           <article class="rk-title"><span class="rk-bell" aria-hidden="true"></span><h3>EKA DMGS</h3><p class="rk-title-name">Distinguished Master of Girevoy Sport</p>
             <p>EKA MS in a long cycle (two-arm or one-arm), a jerk lift (two-arm jerk, one-arm jerk or biathlon) and a snatch (10 or 12 minutes).</p></article>
