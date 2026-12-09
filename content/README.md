@@ -11,7 +11,7 @@ and the website rebuilds itself within a couple of minutes (watch for the green 
 | `clubs.xlsx` | The **Clubs** page and map. One row per club; set "Show on website" to Yes. A postcode puts the club on the map. |
 | `calendar.xlsx` | The **Competition calendar** and the **Coming up** box on the home page. One row per event; past events tidy themselves away. Events that organisers submit through the EKA's Google Form appear as well, once approved in the form's Google Sheet, so this file is mainly for England team events. |
 | `qualification-targets.xlsx` | The **Find your target** tool on the Qualify page, and the spreadsheet people can download. |
-| `eka-ranks.xlsx` | The **Find your ranks** tool on the EKA ranks page, and its download. One table per lift, in IKMF points. Edit only the blue cells: National (Amateur) and National (Pro) points on **All ranks**, the multipliers on **Rank steps**, and the **Minimum kettlebells** table. |
+| `eka-ranks.xlsx` | The **Find your ranks** tool on the EKA ranks page, and its download. One table per lift in IKMF points, with Amateur, Pro, Vet and Para pathways. Edit only the blue and yellow cells: **National (points)** on All ranks, the multipliers on **Rank steps**, and the **Minimum kettlebells** table. |
 
 Each spreadsheet has a **How to use** tab explaining its columns.
 

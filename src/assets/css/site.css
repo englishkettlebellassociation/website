@@ -675,8 +675,6 @@ details > *:not(summary) { margin-top: 0; }
 .rk-natam .rk-bell { width: 66px; } .rk-natpro .rk-bell { width: 78px; } .rk-cms .rk-bell { width: 90px; } .rk-ms .rk-bell { width: 104px; }
 .rk-step strong { font: 700 1.2rem/1.2 var(--display); color: var(--ink); }
 .rk-step span:last-child { color: var(--steel); font-size: 0.95rem; max-width: 16rem; }
-@media (max-width: 760px) { .rk-steps { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 460px) { .rk-steps { grid-template-columns: repeat(2, 1fr); } }
 .rk-line { grid-template-columns: 1fr auto; }
 .rk-ladder { grid-column: 1 / -1; list-style: none; margin: 0.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
 .rk-cell { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0.35rem 0.2rem 0.4rem; border-radius: 6px; border-top: 3px solid var(--rk); background: var(--chalk); }
@@ -707,3 +705,19 @@ details > *:not(summary) { margin-top: 0; }
 .tl-panel table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .tl-panel th, .tl-panel td { padding: 0.2rem 0.3rem; text-align: right; border-bottom: 1px solid rgba(255,255,255,.15); }
 .tl-panel th[scope="row"], .tl-panel thead th:first-child { text-align: left; }
+.rk-pathways { display: grid; grid-template-columns: 2fr 3fr 4fr; gap: 1rem; margin-bottom: 1rem; }
+.rk-pw { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1rem 1.1rem; }
+.rk-pw h3 { margin: 0; font-family: var(--display); font-size: 1.3rem; }
+.rk-pw h3 span { font-weight: 400; color: var(--steel); font-size: 0.95rem; }
+.rk-pw > p { margin: 0.2rem 0 0.9rem; color: var(--steel); font-size: 0.95rem; }
+.rk-pw .rk-steps { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin: 0; gap: 0.5rem; }
+.rk-pw .rk-step strong { font-size: 1rem; }
+.rk-pw .rk-step span:last-child { font-size: 0.82rem; }
+.rk-pw .rk-step .rk-bell { width: 40px; } .rk-pw .rk-natam .rk-bell, .rk-pw .rk-natpro .rk-bell { width: 48px; } .rk-pw .rk-cms .rk-bell { width: 56px; } .rk-pw .rk-ms .rk-bell { width: 64px; }
+@media (max-width: 900px) { .rk-pathways { grid-template-columns: 1fr; } }
+.rk-paths { grid-column: 1 / -1; display: grid; gap: 0.6rem; }
+.rk-paths.rk-n2 { grid-template-columns: 2fr 3fr; }
+@media (max-width: 560px) { .rk-paths.rk-n2 { grid-template-columns: 1fr; } }
+.rk-path-name { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 700; color: var(--steel); }
+.rk-path .rk-ladder { margin: 0; }
+.rk-scroll { overflow-x: auto; }

@@ -745,24 +745,23 @@ def load_ranks():
     wb = load_workbook(path, data_only=True)
     steps = {"regional": 0.8, "cms": 1.25, "ms": 1.5}
     for name, mult, *_ in wb["Rank steps"].iter_rows(min_row=2, values_only=True):
-        n = str(name or "").lower()
-        for k in steps:
-            if k in n and isinstance(mult, (int, float)):
-                steps[k] = float(mult)
+        n = str(name or "").strip().lower()
+        if n in steps and isinstance(mult, (int, float)):
+            steps[n] = float(mult)
     minkb = {}
     for r in wb["Minimum kettlebells"].iter_rows(min_row=2, values_only=True):
-        if r[0] and "|" in str(r[0]) and all(isinstance(v, (int, float)) for v in r[5:10]):
-            minkb[str(r[0])] = [int(v) for v in r[5:10]]
+        if r[0] and "|" in str(r[0]):
+            minkb[str(r[0])] = [int(v) if isinstance(v, (int, float)) else None for v in r[6:10]]
     rows = list(wb["All ranks"].iter_rows(values_only=True))
     head = [str(h or "").strip().lower() for h in rows[0]]
     col = {h: i for i, h in enumerate(head)}
-    keys = ["lift", "sex", "age group", "bodyweight", "kettlebell rule", "how national rank was set", "key"]
+    keys = ["lift", "sex", "age group", "pathway", "bodyweight", "kettlebell rule", "how national was set", "key"]
     lookup = {k: [] for k in keys}
     index = {k: {} for k in keys}
     packed = []
     for r in rows[1:]:
-        am, pro = r[col["national (amateur) (points)"]], r[col["national (pro) (points)"]]
-        if not r[col["lift"]] or not isinstance(am, (int, float)) or not isinstance(pro, (int, float)):
+        nat = r[col["national (points)"]]
+        if not r[col["lift"]] or not isinstance(nat, (int, float)):
             continue
         item = []
         for k in keys:
@@ -770,8 +769,8 @@ def load_ranks():
             if v not in index[k]:
                 index[k][v] = len(lookup[k]); lookup[k].append(v)
             item.append(index[k][v])
-        packed.append(item + [int(round(am)), int(round(pro))])
-    print(f"Ranks: {len(packed)} lift / age group / bodyweight tables for the Find your ranks tool")
+        packed.append(item + [int(round(nat))])
+    print(f"Ranks: {len(packed)} lift / age group / pathway / bodyweight tables for the Find your ranks tool")
     return {"v": [lookup[k] for k in keys], "r": packed, "steps": steps, "minkb": minkb}
 
 
