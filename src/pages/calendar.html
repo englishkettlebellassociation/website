@@ -60,7 +60,7 @@ section: compete
           var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//English Kettlebell Association//Calendar//EN', 'BEGIN:VEVENT',
             'UID:' + v(s) + '-' + e.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 40) + '@englishkettlebellassociation.co.uk',
             'DTSTAMP:' + v(new Date()) + 'T000000Z', 'DTSTART;VALUE=DATE:' + v(s), 'DTEND;VALUE=DATE:' + v(en),
-            'SUMMARY:' + e.name, loc ? 'LOCATION:' + loc.replace(/,/g, '\\,') : '', e.link ? 'URL:' + e.link : '', 'END:VEVENT', 'END:VCALENDAR']
+            'SUMMARY:' + e.name, loc ? 'LOCATION:' + loc.replace(/,/g, '\\,') : '', e.link ? 'URL:' + (/^https?:/i.test(e.link) ? e.link : location.origin + '/' + e.link) : '', 'END:VEVENT', 'END:VCALENDAR']
             .filter(Boolean).join('\r\n');
           return URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
         }
@@ -112,23 +112,28 @@ section: compete
           } else {
             box.appendChild(el('h4', null, 'Entering'));
             var ul2 = el('ul');
-            ul2.appendChild(el('li', null, 'Enter directly with the organiser.'));
+            var onSite = e.link && !/^https?:/i.test(e.link);   // an entry page on this website, e.g. enter.html
+            ul2.appendChild(el('li', null, onSite ? 'Enter online on this website.' : 'Enter directly with the organiser.'));
             if (e.regClose) ul2.appendChild(deadlineItem('Registration closes', d(e.regClose)));
             // Some domestic events (e.g. qualifiers) also have an EKA fee, paid separately through Membermojo
             if (e.ekaDeadline) ul2.appendChild(deadlineItem('Pay the EKA fee by', d(e.ekaDeadline)));
             if (e.ekaFee) ul2.appendChild(el('li', null, 'EKA fee: ' + e.ekaFee));
             box.appendChild(ul2);
-            if (e.ekaPay) {
+            if (e.ekaPay || onSite) {
               var links2 = el('p', 'event-entry-links');
-              var pay2 = el('a', 'btn btn-primary btn-small', 'Pay the EKA fee'); pay2.href = e.ekaPay; pay2.target = '_blank'; pay2.rel = 'noopener';
-              links2.appendChild(pay2); box.appendChild(links2);
+              if (onSite) { var go = el('a', 'btn btn-primary btn-small', 'Enter online'); go.href = e.link; links2.appendChild(go); links2.appendChild(document.createTextNode(' ')); }
+              if (e.ekaPay) {
+                var pay2 = el('a', 'btn btn-small ' + (onSite ? 'btn-outline' : 'btn-primary'), 'Pay the EKA fee'); pay2.href = e.ekaPay; pay2.target = '_blank'; pay2.rel = 'noopener';
+                links2.appendChild(pay2);
+              }
+              box.appendChild(links2);
             }
           }
           if (e.fees) box.appendChild(el('p', 'event-fees', 'Organiser’s entry fees: ' + e.fees));
           body.appendChild(box);
 
           var foot = el('p', 'event-links');
-          if (e.link) { var l = el('a', null, 'Event details'); l.href = e.link; l.target = '_blank'; l.rel = 'noopener'; foot.appendChild(l); foot.appendChild(document.createTextNode(' · ')); }
+          if (e.link && /^https?:/i.test(e.link)) { var l = el('a', null, 'Event details'); l.href = e.link; l.target = '_blank'; l.rel = 'noopener'; foot.appendChild(l); foot.appendChild(document.createTextNode(' · ')); }
           var c = el('a', null, 'Add to my calendar'); c.href = ics(e); c.download = e.name.replace(/[^A-Za-z0-9 ]/g, '').trim() + '.ics'; foot.appendChild(c);
           body.appendChild(foot);
           li.appendChild(body);

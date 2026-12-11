@@ -26,6 +26,19 @@ policy and the constitution. **To replace a document, upload the new version wit
 file name** and every link to it keeps working. A document with a new name won't be linked
 from any page until someone adds the link.
 
+## Competition entries (e.g. the Southern Qualifier)
+
+The page **enter.html** takes entries online: lifters choose each lift and kettlebell, see their
+target for every federation, tick the ones to enter, and send their details. Entries go to the host
+club's Google Sheet, and each lifter gets an email with their targets and the bank details for the host fee.
+
+- **Setting up the sheet and emails:** follow the steps at the top of `tools/competition-entry-webapp.gs`.
+  Bank details go in that script only, never on the website.
+- **Event details, fees, closing date and the web app address:** edit the settings block at the top of
+  `src/pages/enter.html`. With no web app address, the page shows lifts and targets but doesn't take entries.
+- **Linking it from the calendar:** put `enter.html` in the event's **Event link** column in
+  `calendar.xlsx`. The calendar then shows an **Enter online** button.
+
 ## Ranked athletes' certificates
 
 Each folder in `certificates/` is one athlete, and the **folder name is the name shown on the
