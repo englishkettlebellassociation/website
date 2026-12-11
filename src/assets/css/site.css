@@ -721,3 +721,5 @@ details > *:not(summary) { margin-top: 0; }
 .rk-path-name { margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 700; color: var(--steel); }
 .rk-path .rk-ladder { margin: 0; }
 .rk-scroll { overflow-x: auto; }
+
+.qualify-note { margin-top: 1.25rem; max-width: var(--measure); }
