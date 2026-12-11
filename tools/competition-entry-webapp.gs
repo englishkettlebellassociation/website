@@ -51,7 +51,7 @@ var SETTINGS = {
 };
 /* For England team entries, use instead:
      kind: 'team', contactEmail: 'ekadatamanagement@gmail.com', sender: 'English Kettlebell Association',
-     closes: '', maxLifts: 3
+     closes: '', maxLifts: 20
    (each entry page sets its own closing date; the bank settings aren't used). */
 
 var HEADERS = {
