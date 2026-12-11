@@ -116,6 +116,8 @@ def head_extra(href):
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
+    # {{include:name}} inserts src/partials/name.html, e.g. the competition entry form shared by every entry page
+    body = re.sub(r"\{\{include:([\w-]+)\}\}", lambda m: (SRC / "partials" / f"{m.group(1)}.html").read_text(encoding="utf-8"), body)
     body = re.sub(r"\{\{photos:([\w-]+)(?:\|(\w+))?\}\}", lambda m: photo_figure(m.group(1), m.group(2) or "portrait"), body)
     body = body.replace("{{calendar_csv}}", SITE.get("calendar_sheet_csv", ""))
     if "{{athletes" in body:

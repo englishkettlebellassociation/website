@@ -1,0 +1,44 @@
+---
+title: Enter the IKMF European Championships
+lede: Part 1, 27–28 February 2027, Lessines, Belgium. Enter with the England team, then pay your entry fee in the EKA store.
+description: Enter the IKMF European Championships 2027 (Part 1) with the England team: choose your lifts and categories, see your qualifying targets, then pay in the EKA store.
+section: compete
+---
+    <script>
+      /* ===== Event settings: edit these for each event =====
+         To make an entry page for another England team event, copy this file, give it a new name
+         (e.g. enter-iukl-worlds.html) and change these settings. Then put the page name in the event's
+         "EKA entry and payment link" column in content/calendar.xlsx.
+         scriptUrl: the web app address from tools/competition-entry-webapp.gs, set up in the EKA's Google account.
+                    One web app can take entries for every England team event. Leave it empty and the page
+                    shows the lifts and targets but doesn't take entries yet. */
+      window.EKA_ENTRY = {
+        kind: 'team',
+        event: 'IKMF European Championships 2027, Part 1',
+        date: 'Saturday 27 and Sunday 28 February 2027',
+        year: 2027,                                   // age groups use age at the end of this year
+        venue: 'Claudy Criquielion Sports Centre, Lessines, Belgium',
+        closes: '2027-01-31T23:59:00',                // UK time: entries close after this
+        closesNote: 'If places are limited, the deadlines are earlier: qualify by 19 December 2026 and accept your place by 26 December 2026',
+        feeText: 'IKMF member countries, for 1, 2 or 3 lifts: €75, €140 or €195 until 31 December; €90, €155 or €230 from 1 to 15 January; €120, €185 or €260 from 16 January to 7 February. Charged in pounds at €1 = £0.85. Veterans entering both Open and Veteran, for two medals, pay two entries.',
+        payLink: 'https://membermojo.co.uk/englishkettlebellassociation/store',
+        maxLifts: 3,                                  // different lifts per lifter
+        feds: ['IKMF'],
+        lifts: [                                      // the lifts on offer, named as in the qualification targets
+          'Double pentathlon',
+          "Half snatch 30'", "One-arm jerk 30'", "One-arm long cycle 30'", "Snatch 30'",
+          "Double half snatch 30'", "Double jerk 30'", "Double long cycle 30'",
+          "Half snatch 10'", "One-arm jerk 10'", "One-arm long cycle 10'",
+          "Snatch 12'"
+        ],
+        askDob: true,
+        askQualified: true,
+        declarations: [
+          'I’ve passed the IKMF judge course, or will have before the event. The EKA needs this from every lifter it enters in IKMF international events.'
+        ],
+        contact: 'ekadatamanagement@gmail.com',
+        scriptUrl: ''
+      };
+    </script>
+
+{{include:entry-form}}

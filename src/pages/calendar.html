@@ -107,7 +107,11 @@ section: compete
             box.appendChild(ul);
             var links = el('p', 'event-entry-links');
             var a = el('a', null, 'How to qualify'); a.href = 'qualification.html'; links.appendChild(a);
-            if (e.ekaPay) { var pay = el('a', 'btn btn-primary btn-small', 'Enter and pay'); pay.href = e.ekaPay; pay.target = '_blank'; pay.rel = 'noopener'; links.appendChild(document.createTextNode(' ')); links.appendChild(pay); }
+            if (e.ekaPay) {
+              var pay = el('a', 'btn btn-primary btn-small', 'Enter and pay'); pay.href = e.ekaPay;
+              if (/^https?:/i.test(e.ekaPay)) { pay.target = '_blank'; pay.rel = 'noopener'; }   // an entry page on this site opens in the same tab
+              links.appendChild(document.createTextNode(' ')); links.appendChild(pay);
+            }
             box.appendChild(links);
           } else {
             box.appendChild(el('h4', null, 'Entering'));

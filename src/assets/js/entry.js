@@ -1,6 +1,8 @@
-/* Competition entry (enter.html). Works with target-finder.js: the lifter picks a lift and kettlebell,
-   ticks the federation targets they want, then sends the entry to the organiser's Google Sheet
-   (tools/competition-entry-webapp.gs). Settings are in window.EKA_ENTRY on the page. */
+/* Competition entry pages (enter.html, enter-*.html). Works with target-finder.js: the lifter picks a lift
+   and kettlebell, ticks the targets they want, then sends the entry to a Google Sheet
+   (tools/competition-entry-webapp.gs). Settings are in window.EKA_ENTRY on each page.
+   kind 'qualifier': a qualifying competition (host fee by bank transfer, EKA qualification fee).
+   kind 'team':      an England team event (one federation, entry fee paid in the EKA store). */
 (function () {
   var C = window.EKA_ENTRY;
   if (!C) return;
@@ -11,21 +13,44 @@
   var closes = new Date(C.closes);
   var isClosed = new Date() > closes;
   var accepting = !!C.scriptUrl && !isClosed;
+  var TEAM = C.kind === 'team';
+  var payLink = C.payLink || C.ekaStore;
 
   // ---------- event facts ----------
   function money(n) { return '£' + n; }
   function longDate(d) { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
   $('ef-date').textContent = C.date;
-  $('ef-venue').textContent = C.venue + '. Hosted by ' + C.host + '.';
-  $('ef-closes').textContent = longDate(closes);
+  $('ef-venue').textContent = C.venue + (C.host ? '. Hosted by ' + C.host + '.' : '');
+  $('ef-closes').textContent = longDate(closes) + (C.closesNote ? '. ' + C.closesNote : '');
   $('ef-fees').innerHTML = '';
-  $('ef-fees').appendChild(document.createTextNode('Host fee ' + money(C.hostFee) + ', paid by bank transfer (details by email when you enter). EKA qualification fee ' +
-    money(C.ekaFirst) + ' for your first lift and ' + money(C.ekaExtra) + ' for each additional lift, paid in the '));
-  var storeLink = make('a', null, 'EKA store'); storeLink.href = C.ekaStore; storeLink.target = '_blank'; storeLink.rel = 'noopener';
-  $('ef-fees').appendChild(storeLink); $('ef-fees').appendChild(document.createTextNode('.'));
-  $('en-pay-text').textContent = 'I’ll pay the ' + money(C.hostFee) + ' host fee by bank transfer and the EKA qualification fee in the EKA store before entries close.';
-  $('en-privacy').textContent = C.host + ' uses your details only to run this competition and keep you safe on the day, and deletes them within 6 months. ' +
-    'Your name, club, lifts and results may be shared with the EKA and published as results.';
+  var storeLink = make('a', null, 'EKA store'); storeLink.href = payLink; storeLink.target = '_blank'; storeLink.rel = 'noopener';
+  if (TEAM) {
+    $('ef-fees').appendChild(document.createTextNode((C.feeText ? C.feeText + ' ' : '') + 'You pay the EKA, in pounds, in the '));
+  } else {
+    $('ef-fees').appendChild(document.createTextNode('Host fee ' + money(C.hostFee) + ', paid by bank transfer (details by email when you enter). EKA qualification fee ' +
+      money(C.ekaFirst) + ' for your first lift and ' + money(C.ekaExtra) + ' for each additional lift, paid in the '));
+  }
+  $('ef-fees').appendChild(storeLink);
+  $('ef-fees').appendChild(document.createTextNode(TEAM ? ' once you’ve entered here.' : '.'));
+  $('ef-intro').innerHTML = C.intro || (TEAM
+    ? 'Enter here first, then pay your entry fee in the EKA store. The EKA sends the organiser one entry for the whole England team. You need to be a current <a href="membership.html">EKA member</a> and to <a href="qualification.html">meet the qualifying standard</a>.'
+    : 'One set on the platform can count for more than one federation, so you can qualify the same lift for IKMF, IUKL and WKSF at once. You need to be a current <a href="membership.html">EKA member</a> to qualify.');
+  $('en-pay-text').textContent = TEAM
+    ? 'I’ll pay my entry fee in the EKA store by the EKA deadline. My place is confirmed once I’ve paid and met the qualifying standard.'
+    : 'I’ll pay the ' + money(C.hostFee) + ' host fee by bank transfer and the EKA qualification fee in the EKA store before entries close.';
+  $('en-privacy').textContent = TEAM
+    ? 'The EKA uses your details to enter you with the England team. It shares your name, date of birth, sex, club, lifts, categories and bodyweight with the event organiser, keeps your emergency contact for the event, and deletes your entry details within 6 months of the event. Your results may be published.'
+    : C.host + ' uses your details only to run this competition and keep you safe on the day, and deletes them within 6 months. ' +
+      'Your name, club, lifts and results may be shared with the EKA and published as results.';
+  if (C.feds && C.feds.length === 1) $('fd-fed-field').hidden = true;
+  if (C.askDob) { $('en-dob-field').hidden = false; $('en-dob').required = true; }
+  if (C.askQualified) { $('en-qualified-set').hidden = false; document.querySelector('input[name="en-qualified"]').required = true; }
+  (C.declarations || []).forEach(function (text, i) {
+    var lab = make('label'), box = document.createElement('input');
+    box.type = 'checkbox'; box.required = true; box.id = 'en-decl-' + i; box.setAttribute('data-text', text);
+    lab.appendChild(box); lab.appendChild(document.createTextNode(' ' + text));
+    $('en-extra-decl').appendChild(lab);
+  });
   if (isClosed) {
     $('entry-closed').hidden = false;
     $('entry-closed').textContent = 'Entries for the ' + C.event + ' have closed. You can still look up your targets below. Questions: ' + C.contact + '.';
@@ -48,7 +73,11 @@
   }
   function setKey(fam, kb) { return fam + '|' + kb; }
   function rowKey(r) { return [r.f, r.a, r.l, r.e, r.b].join('|'); }
-  function kbFor(r, kb) { return /\d/.test(r.b) ? r.b : kb; }
+  function kbFor(r, kb) {
+    if (/\d/.test(r.b)) return r.b;
+    if (/pentathlon/i.test(r.l)) return 'your choice of kettlebells';   // the weight can change from lift to lift
+    return kb;
+  }
   function sets() {
     var out = [], idx = {};
     basket.forEach(function (it) {
@@ -69,8 +98,9 @@
         say('You can enter up to ' + C.maxLifts + ' lifts. Remove one from “Your lifts” to add another.');
         return false;
       }
-      // one age group per federation and event within a set: a new tick replaces the old one
-      basket = basket.filter(function (it) { return !(setKey(it.fam, it.kb) === sk && it.f === r.f && it.e === r.e); });
+      // Qualifier: one age group per federation and event within a set, so a new tick replaces the old one.
+      // Team events: a lifter can enter more than one category (e.g. a veteran in Open and Veteran), each a separate entry.
+      if (!TEAM) basket = basket.filter(function (it) { return !(setKey(it.fam, it.kb) === sk && it.f === r.f && it.e === r.e); });
       basket.push({ key: rowKey(r), f: r.f, s: r.s, a: r.a, l: r.l, e: r.e, b: r.b, w: r.w, t: r.t, u: r.u,
                     tag: r._el ? r._el.tag : '', kb: kb, fam: fam });
       say('');
@@ -82,6 +112,11 @@
 
   window.EKAFinderHooks = {
     year: C.year,
+    filter: function (r) {
+      if (C.feds && C.feds.indexOf(r.f) < 0) return false;
+      if (C.lifts && !/chosen/i.test(r.l) && C.lifts.indexOf(r.l.replace(/, (single switch|multi-switch)$/, '')) < 0) return false;
+      return true;
+    },
     line: function (li, r, kb) {
       F = F || window.EKAFinder;
       var lift = F.el.lift.value, bell = kbFor(r, kb);
@@ -90,7 +125,7 @@
       box.type = 'checkbox'; box.setAttribute('data-key', rowKey(r) + '#' + bell);
       box.checked = basket.some(function (it) { return it.key === rowKey(r) && it.kb === bell; });
       lab.appendChild(box);
-      lab.appendChild(document.createTextNode(' Enter this for ' + r.f));
+      lab.appendChild(document.createTextNode(TEAM ? ' Enter this category' : ' Enter this for ' + r.f));
       if (box.checked) li.classList.add('is-entered');
       box.addEventListener('change', function () {
         if (!toggle(r, bell, box.checked)) box.checked = false;
@@ -105,7 +140,7 @@
       if (F.complete(d) && !isClosed) {
         if (!F.el.lift.value) sum.textContent += ' Choose a lift to enter it.';
         else if (!F.el.kb.value && F.el.results.querySelector('.tl') && !F.el.results.querySelector('.tl-enter')) sum.textContent += ' Choose your kettlebell to enter it.';
-        else if (F.el.results.querySelector('.tl-enter')) sum.textContent += ' Tick each federation you want this lift to count for.';
+        else if (F.el.results.querySelector('.tl-enter')) sum.textContent += TEAM ? ' Tick the category you want to enter.' : ' Tick each federation you want this lift to count for.';
       }
       var young = d.age !== null && d.age < 18;
       $('en-guardian-row').hidden = !young;
@@ -145,7 +180,7 @@
     list.innerHTML = '';
     $('entry-basket').classList.toggle('is-empty', !all.length);
     if (!all.length) {
-      list.appendChild(make('p', 'entry-empty', 'Nothing yet. Choose a lift and kettlebell above, then tick each federation you want it to count for.'));
+      list.appendChild(make('p', 'entry-empty', TEAM ? 'Nothing yet. Choose a lift and kettlebell above, then tick the category you want to enter.' : 'Nothing yet. Choose a lift and kettlebell above, then tick each federation you want it to count for.'));
       $('basket-fees').textContent = '';
       $('entry-form').hidden = true;
       return;
@@ -154,7 +189,7 @@
       var box = make('div', 'basket-set');
       var head = make('div', 'basket-head');
       var h = make('h3', null, 'Lift ' + (i + 1) + ': ' + s.fam + ', ');
-      h.appendChild(F.kbChip(s.kb));
+      if (/\d/.test(s.kb)) h.appendChild(F.kbChip(s.kb)); else h.appendChild(document.createTextNode(s.kb));
       head.appendChild(h);
       var more = make('button', 'btn btn-small btn-outline basket-edit', 'Change');
       more.type = 'button';
@@ -194,8 +229,10 @@
       list.appendChild(box);
     });
     var n = all.length;
-    $('basket-fees').textContent = n + (n === 1 ? ' lift' : ' lifts') + ' on the platform' +
-      (n < C.maxLifts ? ' (you can add ' + (C.maxLifts - n) + ' more)' : '') + '. Fees: host fee ' + money(C.hostFee) + ', EKA qualification fee ' + money(ekaFee(n)) + '.';
+    $('basket-fees').textContent = TEAM
+      ? basket.length + (basket.length === 1 ? ' entry' : ' entries') + (n < C.maxLifts ? ' (you can add up to ' + (C.maxLifts - n) + ' more ' + (C.maxLifts - n === 1 ? 'lift' : 'lifts') + ')' : '') + '. You’ll pay the entry fee in the EKA store after you send this.'
+      : n + (n === 1 ? ' lift' : ' lifts') + ' on the platform' +
+        (n < C.maxLifts ? ' (you can add ' + (C.maxLifts - n) + ' more)' : '') + '. Fees: host fee ' + money(C.hostFee) + ', EKA qualification fee ' + money(ekaFee(n)) + '.';
     if (n < C.maxLifts) {
       var add = make('button', 'btn btn-outline btn-small basket-add', 'Add another lift');
       add.type = 'button';
@@ -239,13 +276,19 @@
       return !f.value.trim() || !f.checkValidity();
     });
     if (bad.length) {
-      var lab = bad[0].type === 'radio' ? 'Photos and video' : (form.querySelector('label[for="' + bad[0].id + '"]') || bad[0].parentNode).textContent.trim();
+      var lab = bad[0].type === 'radio' ? (bad[0].name === 'en-qualified' ? 'Qualification' : 'Photos and video') : (form.querySelector('label[for="' + bad[0].id + '"]') || bad[0].parentNode).textContent.trim();
       showError(bad[0].type === 'checkbox' ? 'Please tick each box in the declaration.' : 'Please check: ' + lab.replace(/\s+/g, ' ').slice(0, 80), bad[0]);
       return;
     }
+    if (C.askDob && +$('en-dob').value.slice(0, 4) !== +F.el.born.value) {
+      showError('Your date of birth doesn’t match the year of birth in “About you”. Please check both.', $('en-dob')); return;
+    }
     var all = sets();
+    var qual = form.querySelector('input[name="en-qualified"]:checked');
     var payload = {
-      event: C.event, website: $('en-website').value,
+      kind: TEAM ? 'team' : 'qualifier', event: C.event, eventDate: C.date, website: $('en-website').value,
+      dob: C.askDob ? $('en-dob').value : '', qualified: qual ? qual.value : '',
+      declarations: (C.declarations || []).slice(), entries: basket.length,
       name: $('en-name').value.trim(), email: $('en-email').value.trim(), mobile: $('en-mobile').value.trim(), club: $('en-club').value.trim(),
       sex: d.sex, born: +F.el.born.value, age: d.age, bodyweight: d.bw, student: d.flags.student, para: d.flags.para,
       emergencyName: $('en-ice-name').value.trim(), emergencyPhone: $('en-ice-phone').value.trim(), guardian: $('en-guardian').value.trim(),
@@ -276,6 +319,7 @@
   function done(p, out) {
     form.hidden = true; $('entry-basket').hidden = true; jumper.hidden = true;
     var box = $('entry-done'); box.hidden = false; box.innerHTML = '';
+    if (TEAM) { teamDone(box, p); return; }
     box.appendChild(make('h2', null, 'Thank you, ' + p.name.split(' ')[0] + '. You’re entered.'));
     box.appendChild(make('p', null, 'We’ve emailed a copy of your entry and your targets to ' + p.email + '. If it hasn’t arrived in a few minutes, check your spam folder.'));
     box.appendChild(make('h3', null, 'Now pay your fees'));
@@ -289,10 +333,30 @@
     } else li1.appendChild(document.createTextNode('By bank transfer: the details are in your email.'));
     var li2 = make('li');
     li2.appendChild(make('strong', null, 'EKA qualification fee: ' + money(p.ekaFee)));
-    var a = make('a', 'btn btn-primary btn-small', 'Pay in the EKA store'); a.href = C.ekaStore; a.target = '_blank'; a.rel = 'noopener';
+    var a = make('a', 'btn btn-primary btn-small', 'Pay in the EKA store'); a.href = payLink; a.target = '_blank'; a.rel = 'noopener';
     li2.appendChild(a);
     ol.appendChild(li1); ol.appendChild(li2); box.appendChild(ol);
     box.appendChild(make('p', 'small-print', 'To change your entry, reply to the confirmation email. We’ll send flight times nearer the day.'));
+    box.focus();
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // England team events: confirm, then take the lifter on to the EKA store to pay
+  function teamDone(box, p) {
+    box.appendChild(make('h2', null, 'Thank you, ' + p.name.split(' ')[0] + '. Your entry is in.'));
+    box.appendChild(make('p', null, 'We’ve emailed a copy to ' + p.email + '. Your last step is to pay your entry fee in the EKA store' +
+      (C.payNote ? ' (' + C.payNote + ')' : '') + '. Your place is confirmed once you’ve paid and met the qualifying standard.'));
+    var go = make('a', 'btn btn-primary', 'Pay my entry fee'); go.href = payLink;
+    var wrap = make('p', 'entry-go'); wrap.appendChild(go); box.appendChild(wrap);
+    var count = make('p', 'small-print'); box.appendChild(count);
+    var left = 8, stop = make('button', 'link-button', 'Stay on this page'); stop.type = 'button';
+    function tick() {
+      if (left <= 0) { window.location.href = payLink; return; }
+      count.textContent = 'Taking you to the EKA store in ' + left + ' second' + (left === 1 ? '' : 's') + '. ';
+      count.appendChild(stop); left--;
+    }
+    var timer = setInterval(tick, 1000); tick();
+    stop.addEventListener('click', function () { clearInterval(timer); count.textContent = 'Pay whenever you’re ready, using the button above or the link in your email.'; });
     box.focus();
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

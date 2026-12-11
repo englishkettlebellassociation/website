@@ -26,18 +26,24 @@ policy and the constitution. **To replace a document, upload the new version wit
 file name** and every link to it keeps working. A document with a new name won't be linked
 from any page until someone adds the link.
 
-## Competition entries (e.g. the Southern Qualifier)
+## Competition and England team entries
 
-The page **enter.html** takes entries online: lifters choose each lift and kettlebell, see their
-target for every federation, tick the ones to enter, and send their details. Entries go to the host
-club's Google Sheet, and each lifter gets an email with their targets and the bank details for the host fee.
+Entry pages let lifters choose each lift and kettlebell, see their target for each category, tick what
+they want to enter, and send their details to a Google Sheet. They get a confirmation email.
 
+- **enter.html** is the Southern Qualifier (a qualifying competition): the host fee is paid by bank
+  transfer, with the details sent by email only, and the EKA qualification fee in the EKA store.
+- **enter-ikmf-europeans.html** is an England team event: after entering, lifters are taken to the
+  EKA store to pay their entry fee. For another team event, copy this page, give the copy a new name
+  (e.g. `enter-iukl-worlds.html`) and change the settings block at the top: event, dates, closing date,
+  fees, federation and the lifts on offer.
 - **Setting up the sheet and emails:** follow the steps at the top of `tools/competition-entry-webapp.gs`.
-  Bank details go in that script only, never on the website.
-- **Event details, fees, closing date and the web app address:** edit the settings block at the top of
-  `src/pages/enter.html`. With no web app address, the page shows lifts and targets but doesn't take entries.
-- **Linking it from the calendar:** put `enter.html` in the event's **Event link** column in
-  `calendar.xlsx`. The calendar then shows an **Enter online** button.
+  Team events use one sheet and one web app in the EKA's Google account; paste its address into
+  `scriptUrl` on every team entry page. Without an address, a page shows the lifts and targets but
+  doesn't take entries.
+- **Linking from the calendar:** put the page name (e.g. `enter-ikmf-europeans.html`) in the event's
+  **EKA entry and payment link** column in `calendar.xlsx` for team events, so **Enter and pay** opens it,
+  or in the **Event link** column for a qualifier, which shows an **Enter online** button.
 
 ## Ranked athletes' certificates
 

@@ -124,6 +124,7 @@
   function eligibleRows(d) {
     var cache = {};
     return rows.filter(function (r) {
+      if (HOOKS.filter && !HOOKS.filter(r)) return false;   // e.g. an entry page for one federation's lifts
       if (d.sex && r.s !== d.sex) return false;
       if (d.age === null) return true;
       var key = r.f + '|' + r.a;
@@ -161,8 +162,13 @@
     fillSelect(el.lift, uniq(forLift, function (r) { return /chosen/i.test(r.l) ? '' : family(r.l); }).sort(liftSort), 'Any lift', true);
     fillSelect(el.fed, uniq(forFed, function (r) { return r.f; }).sort(), 'Any federation');
     var kbs = uniq(forKb, function (r) { return /\d/.test(r.b) ? r.b : ''; });
-    if (forKb.some(function (r) { return r.b === '' && r.u === 'points'; }))   // IKMF points targets work with any kettlebell
-      [8, 12, 16, 20, 24, 28, 32].forEach(function (k) { if (kbs.indexOf(k + 'kg') < 0) kbs.push(k + 'kg'); });
+    // IKMF points targets work with any kettlebell (pairs for double lifts)
+    var anySingle = forKb.some(function (r) { return r.b === '' && r.u === 'points' && !/^double/i.test(r.l); });
+    var anyDouble = forKb.some(function (r) { return r.b === '' && r.u === 'points' && /^double/i.test(r.l); });
+    [8, 12, 16, 20, 24, 28, 32].forEach(function (k) {
+      if (anySingle && kbs.indexOf(k + 'kg') < 0) kbs.push(k + 'kg');
+      if (anyDouble && kbs.indexOf('2x' + k + 'kg') < 0) kbs.push('2x' + k + 'kg');
+    });
     fillSelect(el.kb, kbs.sort(kbSort), 'Any kettlebell');
   }
 
