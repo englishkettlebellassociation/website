@@ -114,7 +114,15 @@ section: compete
             var ul2 = el('ul');
             ul2.appendChild(el('li', null, 'Enter directly with the organiser.'));
             if (e.regClose) ul2.appendChild(deadlineItem('Registration closes', d(e.regClose)));
+            // Some domestic events (e.g. qualifiers) also have an EKA fee, paid separately through Membermojo
+            if (e.ekaDeadline) ul2.appendChild(deadlineItem('Pay the EKA fee by', d(e.ekaDeadline)));
+            if (e.ekaFee) ul2.appendChild(el('li', null, 'EKA fee: ' + e.ekaFee));
             box.appendChild(ul2);
+            if (e.ekaPay) {
+              var links2 = el('p', 'event-entry-links');
+              var pay2 = el('a', 'btn btn-primary btn-small', 'Pay the EKA fee'); pay2.href = e.ekaPay; pay2.target = '_blank'; pay2.rel = 'noopener';
+              links2.appendChild(pay2); box.appendChild(links2);
+            }
           }
           if (e.fees) box.appendChild(el('p', 'event-fees', 'Organiser’s entry fees: ' + e.fees));
           body.appendChild(box);

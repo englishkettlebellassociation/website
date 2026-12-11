@@ -71,7 +71,10 @@ description: The official website of the English Kettlebell Association, the nat
             if (tr !== 'uncapped') { dl.push(['Qualify by', add(s, -70)]); dl.push(['Accept your place by', add(s, -63)]); }
             if (tr !== 'capped' && e.regClose) dl.push(['Qualify and enter by', add(d(e.regClose), -7)]);
             if (e.ekaDeadline) dl.push(['Pay the EKA by', d(e.ekaDeadline)]);
-          } else if (e.regClose) dl.push(['Entries close', d(e.regClose)]);
+          } else {
+            if (e.regClose) dl.push(['Entries close', d(e.regClose)]);
+            if (e.ekaDeadline) dl.push(['Pay the EKA fee by', d(e.ekaDeadline)]);
+          }
           dl = dl.filter(function (x) { return x[1] >= today; }).sort(function (a, b) { return a[1] - b[1]; });
           if (dl.length) {
             var days = Math.round((dl[0][1] - today) / 86400000);
