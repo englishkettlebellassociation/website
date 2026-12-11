@@ -31,8 +31,8 @@ var SETTINGS = {
   host: 'Winchester Kettlebell Club',
   hostFee: '£10',
   bankAccountName: 'Winchester Kettlebell Club',
-  bankSortCode: '00-00-00',                // <-- fill in
-  bankAccountNumber: '00000000',           // <-- fill in
+  bankSortCode: '60-09-21',                // <-- fill in
+  bankAccountNumber: '83629645',           // <-- fill in
   referencePrefix: 'SQ',                   // payment reference = prefix + surname, e.g. "SQ TARRANT"
   ekaStore: 'https://membermojo.co.uk/englishkettlebellassociation/store',
   ekaJoin: 'https://membermojo.co.uk/englishkettlebellassociation/joinus',
