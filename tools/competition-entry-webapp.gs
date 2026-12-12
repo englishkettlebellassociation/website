@@ -138,7 +138,7 @@ function doPost(e) {
       : [now, name, clean_(p.email), phone_(p.mobile), clean_(p.club), clean_(p.sex), +p.born || '', +p.age || '', +p.bodyweight || '',
          p.student ? 'Yes' : '', p.para ? 'Yes' : '', summary, setsCount, '£' + (+p.ekaFee || 0), ref, clean_(p.emergencyName), phone_(p.emergencyPhone),
          clean_(p.guardian), photos, clean_(p.notes), false, false, ''];
-    var r = entries.getLastRow() + 1;
+    var r = lastRow_(entries) + 1;
     entries.getRange(r, 1, 1, row.length).setValues([row]);
     entries.getRange(r, h.entries.indexOf(h.ticks[0]) + 1, 1, 2).insertCheckboxes();
 
@@ -149,9 +149,10 @@ function doPost(e) {
         : [clean_(l.lift), clean_(l.kettlebell), clean_(l.federation), clean_(l.event), clean_(p.sex), clean_(l.ageGroup), clean_(l.category),
            clean_(l.target), clean_(l.note), name, clean_(p.club), +p.bodyweight || '', +l.set || '', photos, now];
     });
-    liftsSheet.getRange(liftsSheet.getLastRow() + 1, 1, rows.length, h.lifts.length).setValues(rows);
-    if (liftsSheet.getLastRow() > 2)
-      liftsSheet.getRange(2, 1, liftsSheet.getLastRow() - 1, h.lifts.length).sort(h.sort);
+    var lr = lastRow_(liftsSheet);
+    liftsSheet.getRange(lr + 1, 1, rows.length, h.lifts.length).setValues(rows);
+    if (lr + rows.length > 2)
+      liftsSheet.getRange(2, 1, lr + rows.length - 1, h.lifts.length).sort(h.sort);
   } finally {
     lock.releaseLock();
   }
@@ -177,6 +178,15 @@ function doPost(e) {
 
   // Bank details go only by email to the address given, never back to the browser, so a bot can't collect them
   return json_({ ok: true, ref: ref });
+}
+
+// The last row with something in its first two columns. (Google counts empty tick boxes as content,
+// so getLastRow() would put new rows below any unticked boxes further down.)
+function lastRow_(sh) {
+  var n = sh.getLastRow(); if (n < 2) return 1;
+  var v = sh.getRange(1, 1, n, 2).getValues();
+  for (var i = n - 1; i >= 1; i--) if (String(v[i][0]).trim() !== '' || String(v[i][1]).trim() !== '') return i + 1;
+  return 1;
 }
 
 function clean_(v) {

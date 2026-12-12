@@ -26,7 +26,13 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Messages') || ss.getSheets()[0].setName('Messages');
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
   sh.setFrozenRows(1);
-  sh.getRange(2, HEAD.indexOf('Done') + 1, 1000, 1).insertCheckboxes();
+  // Move any messages that landed below the old pre-filled tick boxes back up, and clear the empty boxes
+  var n = sh.getLastRow();
+  if (n > 1) {
+    var rng = sh.getRange(2, 1, n - 1, HEAD.length), keep = rng.getValues().filter(function (r) { return String(r[0]).trim() !== '' || String(r[1]).trim() !== ''; });
+    rng.clearContent(); rng.clearDataValidations();
+    if (keep.length) { sh.getRange(2, 1, keep.length, HEAD.length).setValues(keep); sh.getRange(2, HEAD.indexOf('Done') + 1, keep.length, 1).insertCheckboxes(); }
+  }
   PropertiesService.getScriptProperties().setProperty('sheetId', ss.getId());
 }
 
@@ -41,7 +47,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('sheetId')), sh = ss.getSheetByName('Messages');
-    var r = sh.getLastRow() + 1;
+    var r = lastRow_(sh) + 1;
     sh.getRange(r, 1, 1, HEAD.length).setValues([[new Date(), topic, anon ? 'Yes' : 'No', anon ? '' : clean_(p.name), anon ? '' : clean_(p.email), msg, to, false, '']]);
     sh.getRange(r, HEAD.indexOf('Done') + 1).insertCheckboxes();
   } finally { lock.releaseLock(); }
@@ -52,6 +58,15 @@ function doPost(e) {
     ',\n\nThanks for contacting the English Kettlebell Association. We\'ll reply as soon as we can.\n\nYour message:\n' + msg + '\n\n' + SETTINGS.sender,
     { name: SETTINGS.sender, replyTo: to });
   return json_({ ok: true });
+}
+
+// The last row with something in its first two columns. (Google counts empty tick boxes as content,
+// so getLastRow() would put new rows below any unticked boxes further down.)
+function lastRow_(sh) {
+  var n = sh.getLastRow(); if (n < 2) return 1;
+  var v = sh.getRange(1, 1, n, 2).getValues();
+  for (var i = n - 1; i >= 1; i--) if (String(v[i][0]).trim() !== '' || String(v[i][1]).trim() !== '') return i + 1;
+  return 1;
 }
 
 function clean_(v, max) {
