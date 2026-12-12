@@ -193,13 +193,13 @@
     meta.textContent = [cap1(switchOf(r.l)), shortEvent(r.e), r.w].filter(Boolean).join(' · ');
     main.appendChild(name); main.appendChild(meta);
     var tgt = document.createElement('div'); tgt.className = 'tl-target';
-    var timed = r.u === 'minutes', pts = r.u === 'points';
+    var timed = r.u === 'minutes', pts = r.u === 'points', bi = /biathlon/i.test(r.l) && !timed;   // biathlon targets are a points score
     if (r.t === null || r.t === undefined) {
       tgt.innerHTML = '<span class="tl-text">Agreed individually</span>';
     } else {
       tgt.innerHTML = '<span class="tl-num"></span> <span class="tl-unit"></span>';
       tgt.querySelector('.tl-num').textContent = timed ? fmtMin(r.t) : r.t;
-      tgt.querySelector('.tl-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : pts ? 'points' : 'reps';
+      tgt.querySelector('.tl-unit').textContent = timed ? (r.t === 1 ? 'minute' : 'minutes') : (pts || bi) ? 'points' : 'reps';
       var k = kbNum(kb);
       if (pts && r.b === '' && !/pentathlon/i.test(r.l)) {
         // Sense check: IKMF caps the reps that count in half marathon and marathon sets,
@@ -254,7 +254,7 @@
     var basis = timed ? (r.n || '').replace(/^Controlled lifting for half the competition set duration[^.]*\.?\s*/, '') : r.n;
     if (basis) addNote(box, basis);
     if (switchOf(r.l) === 'single switch') addNote(box, 'Single switch: one hand change in the set, which is harder than multi-switch, so targets are lower.');
-    if (/biathlon/i.test(r.l) && !timed) addNote(box, 'Biathlon scoring: 1 point per jerk and half a point per snatch.');
+    if (/biathlon/i.test(r.l) && !timed && !/point/i.test(r.n || '')) addNote(box, 'Biathlon is scored in points: 1 point for each jerk rep (with two kettlebells) and half a point for each snatch rep.');
     if (r.u === 'points' && !/pentathlon/i.test(r.l)) box.appendChild(pointsHelper(r.t, kb || r.b, r.l));
     if (/pentathlon/i.test(r.l) && r.u === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
   }

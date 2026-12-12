@@ -69,7 +69,7 @@
       var k = F.kbNum(r.kb), c = F.COEF[k];
       return r.t + ' points' + (c ? ' (' + Math.ceil(r.t / c) + ' reps on ' + kbText(r.kb) + ')' : '');
     }
-    return r.t + ' reps';
+    return r.t + (/biathlon/i.test(r.l) ? ' points (1 per jerk, half per snatch)' : ' reps');
   }
   function setKey(fam, kb) { return fam + '|' + kb; }
   function rowKey(r) { return [r.f, r.a, r.l, r.e, r.b].join('|'); }
