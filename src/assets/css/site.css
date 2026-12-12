@@ -785,3 +785,4 @@ details > *:not(summary) { margin-top: 0; }
 .entry-ref { font-weight: 700; white-space: nowrap; }
 .entry-go { margin: 1rem 0 0.5rem; }
 .link-button { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; text-decoration: underline; cursor: pointer; }
+.finder-row[hidden], .finder-field[hidden] { display: none; }

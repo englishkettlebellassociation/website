@@ -1,0 +1,81 @@
+---
+title: Contact us
+lede: Questions about membership, qualifying, competitions, clubs or anything else. We’ll reply by email.
+description: Contact the English Kettlebell Association.
+section: about
+---
+    <script>
+      /* scriptUrl: the web app address from tools/contact-form.gs (Deploy > Web app), set up in the EKA's Google account.
+         Until it's filled in, the form shows a note instead of sending. */
+      window.EKA_CONTACT = { scriptUrl: '' };
+    </script>
+    <section class="section">
+      <div class="wrap narrow">
+        <form class="finder entry-form" id="contact" novalidate>
+          <fieldset>
+            <div class="finder-row">
+              <div class="finder-field finder-wide"><label for="c-topic">What’s it about?</label>
+                <select id="c-topic" required>
+                  <option value="">Choose…</option>
+                  <option>Membership</option>
+                  <option>Qualifying for England</option>
+                  <option>Competitions</option>
+                  <option>Club listing</option>
+                  <option>Ranks, records and certificates</option>
+                  <option>Kit</option>
+                  <option>My data and privacy</option>
+                  <option>Feedback</option>
+                  <option>Something else</option>
+                </select></div>
+            </div>
+            <div class="finder-row">
+              <div class="finder-field finder-wide"><label for="c-message">Your message</label><textarea id="c-message" rows="7" required></textarea></div>
+            </div>
+            <div class="finder-row" id="c-who">
+              <div class="finder-field"><label for="c-name">Your name</label><input id="c-name" type="text" autocomplete="name" required></div>
+              <div class="finder-field finder-wide"><label for="c-email">Your email</label><input id="c-email" type="email" autocomplete="email" required></div>
+            </div>
+            <div class="entry-choices">
+              <label><input type="checkbox" id="c-anon"> Send anonymously. We won’t keep your name or email, so we won’t be able to reply.</label>
+            </div>
+          </fieldset>
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="c-website" tabindex="-1" autocomplete="off"></label></p>
+          <p class="entry-error" id="c-error" role="alert" hidden></p>
+          <p><button class="btn btn-primary" type="submit" id="c-send">Send</button></p>
+          <p class="small-print">Your message goes to the EKA’s Google account and email. See the <a href="privacy.html">privacy notice</a>.</p>
+        </form>
+        <div class="entry-done" id="c-done" tabindex="-1" hidden></div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var C = window.EKA_CONTACT || {}, $ = function (id) { return document.getElementById(id); };
+        var form = $('contact'), anon = $('c-anon'), err = $('c-error'), btn = $('c-send');
+        var m = location.search.match(/[?&]topic=([^&]+)/);
+        if (m) $('c-topic').value = decodeURIComponent(m[1]);
+        anon.addEventListener('change', function () {
+          $('c-who').hidden = anon.checked; $('c-name').required = $('c-email').required = !anon.checked;
+        });
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault(); err.hidden = true;
+          var bad = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (f) { return !f.value.trim() || !f.checkValidity(); })[0];
+          if (bad) { err.hidden = false; err.textContent = 'Please check: ' + form.querySelector('label[for="' + bad.id + '"]').textContent; bad.focus(); return; }
+          if (!C.scriptUrl) { err.hidden = false; err.textContent = 'The contact form isn’t switched on yet. Please try again soon.'; return; }
+          btn.disabled = true; btn.textContent = 'Sending…';
+          var a = anon.checked;
+          fetch(C.scriptUrl, { method: 'POST', body: JSON.stringify({ website: $('c-website').value, topic: $('c-topic').value, message: $('c-message').value.trim(),
+            anonymous: a, name: a ? '' : $('c-name').value.trim(), email: a ? '' : $('c-email').value.trim(), page: document.referrer }) })
+            .then(function (r) { return r.json(); })
+            .then(function (out) {
+              if (!out.ok) throw new Error(out.error || 'Not sent');
+              form.hidden = true; var d = $('c-done'); d.hidden = false;
+              d.innerHTML = '<h2>Thank you</h2><p>' + (a ? 'Your message has been sent anonymously.' : 'We’ve got your message and emailed you a copy. We’ll reply as soon as we can.') + '</p>';
+              d.focus();
+            })
+            .catch(function (e) {
+              btn.disabled = false; btn.textContent = 'Send'; err.hidden = false;
+              err.textContent = e && e.message && !/fetch|JSON/i.test(e.message) ? e.message : 'That didn’t send. Please try again in a minute.';
+            });
+        });
+      })();
+    </script>

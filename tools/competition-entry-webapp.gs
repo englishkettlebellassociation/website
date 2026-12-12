@@ -175,7 +175,8 @@ function doPost(e) {
           : '\n\nHost fee: look for a payment from ' + name + ' with the reference "' + ref + '"\nEKA fee due: £' + (+p.ekaFee || 0)) +
     (p.photos ? '' : '\nNO PHOTOS, please.') + (p.notes ? '\n\nNotes: ' + clean_(p.notes) : '') + '\n\n' + ss.getUrl());
 
-  return json_(team ? { ok: true } : { ok: true, ref: ref, bank: { name: S.bankAccountName, sortCode: S.bankSortCode, account: S.bankAccountNumber } });
+  // Bank details go only by email to the address given, never back to the browser, so a bot can't collect them
+  return json_({ ok: true, ref: ref });
 }
 
 function clean_(v) {

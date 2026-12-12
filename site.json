@@ -90,6 +90,11 @@
           "title": "Privacy notice",
           "href": "privacy.html",
           "summary": "What personal information we hold, why, who we share it with and your rights."
+        },
+        {
+          "title": "Contact us",
+          "href": "contact.html",
+          "summary": "Questions, club listings, feedback or anything else."
         }
       ]
     }

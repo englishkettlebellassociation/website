@@ -113,12 +113,20 @@ def head_extra(href):
     return f'  <link rel="canonical" href="{page_url(href)}">' if SITE_URL else ""
 
 
+def protected_email(addr, label="Show email address"):
+    """An email link that bots can't read: the address is put together only when someone clicks it.
+    In a page, write {{email:name@example.com}} or {{email:name@example.com|link text}}."""
+    user, _, domain = addr.strip().partition("@")
+    return f'<a href="contact.html" data-u="{e(user)}" data-d="{e(domain)}" rel="nofollow">{e(label)}</a>'
+
+
 def render(href, meta, body):
     section_id = meta.get("section", "")
     section = next((s for s in SITE["sections"] if s["id"] == section_id), None)
     # {{include:name}} inserts src/partials/name.html, e.g. the competition entry form shared by every entry page
     body = re.sub(r"\{\{include:([\w-]+)\}\}", lambda m: (SRC / "partials" / f"{m.group(1)}.html").read_text(encoding="utf-8"), body)
     body = re.sub(r"\{\{photos:([\w-]+)(?:\|(\w+))?\}\}", lambda m: photo_figure(m.group(1), m.group(2) or "portrait"), body)
+    body = re.sub(r"\{\{email:([^}|]+)(?:\|([^}]*))?\}\}", lambda m: protected_email(m.group(1), m.group(2) or "Show email address"), body)
     body = body.replace("{{calendar_csv}}", SITE.get("calendar_sheet_csv", ""))
     if "{{athletes" in body:
         slim = [{"name": a["name"], "slug": a["slug"], "certs": a["certs"]} for a in ATHLETES]
@@ -214,7 +222,7 @@ def render(href, meta, body):
       <div>
         <h2>English Kettlebell Association</h2>
         <p>The national governing body for kettlebell sport in England, recognised by the IKMF, IUKL and WKSF.</p>
-        <p>Contact: <a href="mailto:ekadatamanagement@gmail.com">ekadatamanagement@gmail.com</a></p>
+        <p><a href="contact.html">Contact us</a></p>
       </div>
       <div>
         <h2>Sections</h2>
@@ -267,6 +275,14 @@ def render(href, meta, body):
           var img = fig.querySelector('img');
           img.src = p.src; img.alt = p.alt; img.style.objectPosition = p.pos || '';
         }} catch (e) {{}}
+      }});
+      // Email addresses are built only when someone clicks, so bots reading the page can't collect them
+      document.querySelectorAll('a[data-u]').forEach(function (a) {{
+        a.addEventListener('click', function (ev) {{
+          var addr = a.getAttribute('data-u') + '@' + a.getAttribute('data-d');
+          if (!a.getAttribute('data-shown')) {{ ev.preventDefault(); a.setAttribute('data-shown', '1'); a.textContent = addr; }}
+          a.href = 'mailto:' + addr;
+        }});
       }});
       // On a phone, scroll the section tabs so the current page's tab is in view
       var tab = document.querySelector('.subnav [aria-current="page"]');
@@ -596,7 +612,7 @@ def club_cards(clubs):
         if str(c["juniors"] or "").lower() == "yes": rows.append('<p class="club-meta"><strong>Juniors welcome</strong></p>')
         links = []
         if c["website"]: links.append(f'<a href="{e(str(c["website"]))}">Website</a>')
-        if c["email"]: links.append(f'<a href="mailto:{e(str(c["email"]))}">{e(str(c["email"]))}</a>')
+        if c["email"]: links.append(protected_email(str(c["email"]), "Email"))
         if c["social"]: links.append(f'<a href="{e(str(c["social"]))}">Social media</a>')
         out.append(f'''<li class="club" id="club-{i}" data-i="{i}">
             <div class="club-head"><h3>{e(c["name"])}</h3><span class="club-distance" hidden></span></div>

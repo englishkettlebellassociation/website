@@ -53,7 +53,7 @@
   });
   if (isClosed) {
     $('entry-closed').hidden = false;
-    $('entry-closed').textContent = 'Entries for the ' + C.event + ' have closed. You can still look up your targets below. Questions: ' + C.contact + '.';
+    $('entry-closed').textContent = 'Entries for the ' + C.event + ' have closed. You can still look up your targets below. Questions: ' + (C.contact || 'use the contact page') + '.';
   } else if (!C.scriptUrl) {
     $('entry-closed').hidden = false;
     $('entry-closed').textContent = 'Entries open soon. You can plan your lifts and see your targets now.';
@@ -312,7 +312,7 @@
       .catch(function (e) {
         btn.disabled = false; btn.textContent = 'Send my entry';
         showError(e && e.message && e.message !== 'Failed to fetch' && !/JSON/.test(e.message) ? e.message :
-          'We couldn’t confirm your entry. Please check your email in a few minutes. If no confirmation arrives, try again or email ' + C.contact + '.');
+          'We couldn’t confirm your entry. Please check your email in a few minutes. If no confirmation arrives, try again or ' + (C.contact ? 'email ' + C.contact : 'get in touch through the contact page') + '.');
       });
   });
 
