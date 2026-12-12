@@ -1,0 +1,43 @@
+<!-- title: Join the league | Grassroots Kettlebell League
+     desc: Join the Grassroots Kettlebell League for the season: one small fee a year that pays for running the league.
+     scripts: forms.js
+-->
+<section class="page-head">
+  <div class="wrap">
+    <h1>Join the league</h1>
+    <p>One small fee a season makes you a league member. You can also join when you enter your first competition.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow">
+    <div class="fees" style="margin-bottom:1.5rem">
+      <div class="fee league">
+        <p class="when">Once a season, to the league</p>
+        <p class="amount" data-fee="annual">£10</p>
+        <p data-text="annualFeeCovers">Running the league: the website, entries and flight lists, the season’s league table, and end-of-season medals and trophies.</p>
+      </div>
+    </div>
+    <form class="form" id="join" novalidate>
+      <fieldset>
+        <legend>Your details</legend>
+        <div class="row">
+          <div class="field"><label for="name">Full name</label><input id="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="club">Club <span class="hint">or “None”</span></label><input id="club" type="text" required></div>
+        </div>
+        <div class="row" style="margin-top:.85rem">
+          <div class="field"><label for="email">Email <span class="hint">use the same one when you enter</span></label><input id="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="season">Season</label><select id="season" required></select></div>
+        </div>
+        <div class="row" style="margin-top:.85rem">
+          <div class="field"><label for="sex">Category</label><select id="sex" required><option value="">Choose…</option><option>Female</option><option>Male</option></select></div>
+          <div class="field"><label for="born">Year of birth</label><input id="born" type="number" inputmode="numeric" min="1920" max="2025" required></div>
+        </div>
+      </fieldset>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off"></label></p>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <p><button class="btn" type="submit" id="send">Join the league</button></p>
+      <p class="small muted">See <a href="privacy.html">privacy</a> for how we use your details.</p>
+    </form>
+    <div class="done" id="done" tabindex="-1" hidden></div>
+  </div>
+</section>

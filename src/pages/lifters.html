@@ -1,0 +1,104 @@
+<!-- title: A guide for lifters | Grassroots Kettlebell League
+     desc: How Grassroots Kettlebell League competitions work: the lifts, choosing a kettlebell, the two payments, league points and what to expect on the day.
+     scripts: forms.js
+-->
+<section class="page-head">
+  <div class="wrap">
+    <h1>A guide for lifters</h1>
+    <p>Everything you need for your first Grassroots competition, or your fiftieth.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow">
+    <h2>What it is</h2>
+    <p>The Grassroots Kettlebell League is a series of friendly kettlebell sport competitions around the country, each hosted by a club. It’s for everyone: first-timers, juniors, veterans and experienced lifters. You don’t need to be in a club, or to have competed before.</p>
+    <p>You lift for 5 minutes at a time. Every good repetition counts, and your score uses the IKMF points system, so lifters using different kettlebells can be compared fairly. Your points from every competition add up in the season’s league table, and your club’s table too, so every set counts.</p>
+  </div>
+</section>
+
+<section class="section band" id="lifts">
+  <div class="wrap">
+    <h2>The lifts</h2>
+    <p class="narrow">Choose up to three at each competition, one of each lift. Each set lasts 5 minutes. With one kettlebell, <strong>single switch</strong> means you change hands once; <strong>multi-switch</strong> means you can change hands as often as you like.</p>
+    <div class="grid">
+      <div class="card">{{photos:jerk|card-photo}}<h3>Jerk</h3><p>Drive the kettlebell from the rack position on your chest to arms’ length overhead.</p><p><strong>One arm jerk</strong> with one kettlebell, single switch or multi-switch, or <strong>double jerk</strong> with a pair of the same weight.</p></div>
+      <div class="card">{{photos:snatch|card-photo}}<h3>Snatch</h3><p>Swing the kettlebell from between your legs to overhead in one movement.</p><p><strong>Single switch:</strong> you change hands once. <strong>Multi-switch:</strong> change hands as often as you like.</p></div>
+      <div class="card">{{photos:long-cycle|card-photo}}<h3>Long cycle</h3><p>Clean the kettlebell to the rack, then jerk it overhead, every repetition.</p><p><strong>One arm long cycle</strong> with one kettlebell, single switch or multi-switch, or <strong>double long cycle</strong> with a pair.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="levels">
+  <div class="wrap narrow">
+    <h2>Levels</h2>
+    <p>Every competition has three levels: <strong>Beginner</strong>, <strong>Intermediate</strong> and <strong>Advanced</strong>. You choose one level for the whole day, and you’re placed against lifters at the same level, with a league table for each.</p>
+    <ul>
+      <li>If you’ve represented England, you lift at Advanced.</li>
+      <li>Once you’ve won at Beginner, you move up, unless you’ve since had more than a year away from the sport.</li>
+      <li>Otherwise, choose the level that feels right. If you’re not sure, ask your coach or <a href="contact.html">ask us</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="kettlebells">
+  <div class="wrap narrow">
+    <h2>Choosing a kettlebell</h2>
+    <p>Pick a weight you can lift steadily for the whole 5 minutes. If it’s your first competition, go lighter than you think: a steady set at a lighter weight beats stopping after two minutes, and you can move up next time. A coach can help you choose.</p>
+    <p>Competitions use competition kettlebells, which are the same size whatever the weight. You tell us your weight when you enter, so the host can have the right kettlebells ready. Each competition page shows the weights on offer.</p>
+  </div>
+</section>
+
+<section class="section band" id="fees">
+  <div class="wrap narrow">
+    <h2>Why two payments?</h2>
+    <p>Each competition is run by a different club, and the league is run centrally. So there are two separate fees, paid to different places:</p>
+    <div class="fees">
+      <div class="fee"><p class="when">Each competition, to the host club</p><p class="amount">Entry fee</p><p data-text="hostFeeCovers">The competition itself: the venue, kettlebells, judges and medals on the day. It goes straight to the host club.</p><p class="small muted">Each host sets its own fee. You’ll see it on the competitions page.</p></div>
+      <div class="fee league"><p class="when">Once a season, to the league</p><p class="amount" data-fee="annual">£10</p><p data-text="annualFeeCovers">Running the league: the website, entries and flight lists, the season’s league table, and end-of-season medals and trophies.</p><p class="small muted">Join when you first enter, or <a href="join.html">join now</a>.</p></div>
+    </div>
+    <p style="margin-top:1rem">When you enter, you’ll see exactly what to pay, where, and which reference to use. It’s also in your confirmation email.</p>
+  </div>
+</section>
+
+<section class="section" id="points">
+  <div class="wrap narrow">
+    <h2>League points</h2>
+    <p id="points-text">Your score for each set is your reps, multiplied by the IKMF coefficient for your kettlebell weight, multiplied by your lift’s factor.</p>
+    <h3>Kettlebell coefficients</h3>
+    <div class="coef" id="coef-table"></div>
+    <h3>Lift factors</h3>
+    <p>These even out the lifts, so a hard rep scores more than an easier one with the same kettlebell.</p>
+    <div class="coef" id="factor-table"></div>
+    <p>At each competition, places in each lift are by points within your level, for women and men separately, whatever kettlebell you choose. The league tables add up your points from every competition at each level, and the club table adds up every member’s points. See them on the <a href="results.html">results page</a>.</p>
+    <p class="small muted">The factors are set by the league to reflect how hard each rep is. Single switch scores more than multi-switch, and doubles more again.</p>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="wrap">
+    <h2>On the day</h2>
+    <div class="grid">
+      <div class="card"><h3>When you arrive</h3><p>Check in with the host. The flight list shows your flight, platform and start time; the host will email it nearer the day. Flights start every 10 minutes: 5 minutes of lifting, then 5 to change over.</p></div>
+      <div class="card"><h3>Judging</h3><p>Everyone helps. You’ll judge on your own platform two flights after each of your lifts, counting reps for the next lifter. If you lift in one of the last two flights, you’ll judge one of the first two instead, so be there from the start. Never judged before? The head judge briefs everyone at the start, and it’s the best way to learn the rules.</p></div>
+      <div class="card"><h3>The rules</h3><p>The head judge explains the rules at the start of the day. The main one: your set ends if you put the kettlebell down. Resting with it on your chest or overhead is fine.</p></div>
+      <div class="card"><h3>What to bring</h3><p>Flat shoes, comfortable kit, water, a snack and a towel. Most hosts allow chalk; check with yours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow">
+    <h2>Questions</h2>
+    <h3>Do I need to be in a club?</h3>
+    <p>No. Put “None” when you enter. If you’d like coaching, <a href="https://englishkettlebellassociation.co.uk/clubs.html">find a club near you</a>.</p>
+    <h3>Can juniors take part?</h3>
+    <p>Yes, with a parent or guardian’s consent, which the entry form asks for.</p>
+    <h3>I’m a para-athlete. Can I compete?</h3>
+    <p>Yes. Tell the host in the notes when you enter, or <a href="contact.html">get in touch</a> first, and we’ll help work out the best set for you.</p>
+    <h3>Can I change my lifts or kettlebell?</h3>
+    <p>Reply to your confirmation email before entries close and we’ll update your entry.</p>
+    <h3>What if I can’t come?</h3>
+    <p>Let the host know as soon as you can. Refunds are up to each host club.</p>
+  </div>
+</section>
