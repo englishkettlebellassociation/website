@@ -1,120 +1,50 @@
 ---
 title: England records
-lede: Results, ranks and records set by English lifters in every format: 10- and 12-minute sets, half marathon, marathon and pentathlon.
-description: English kettlebell sport results, ranks and records for every discipline, and how to submit a new result.
+lede: Results, ranks and records set by English lifters in every format: 10- and 12-minute sets, half marathon, marathon, biathlon and pentathlon.
+description: Search English kettlebell sport results and records by lift, time, kettlebell, gender, bodyweight and age group, and submit a new result.
 section: records
 ---
     <section class="section">
       <div class="wrap">
-        <div class="records-controls">
-          <label for="records-category">Choose a lift or discipline</label>
-          <select id="records-category">
-            <optgroup label="10-minute sets">
-              <option value="biathlon-male">Biathlon – men</option>
-              <option value="biathlon-female">Biathlon – women</option>
-              <option value="jerks10-male">Jerk – men</option>
-              <option value="jerks10-female">Jerk – women</option>
-              <option value="snatch10-male">Snatch – men</option>
-              <option value="snatch10-female">Snatch – women</option>
-              <option value="lc10-male">Long cycle – men</option>
-              <option value="lc10-female">Long cycle – women</option>
-              <option value="oalc10">One-arm long cycle</option>
-              <option value="oaj10">One-arm jerk</option>
-              <option value="ikmf-games">IKMF Games</option>
-            </optgroup>
-            <optgroup label="12-minute snatch">
-              <option value="snatch12-male">12-minute snatch – men</option>
-              <option value="snatch12-female">12-minute snatch – women</option>
-            </optgroup>
-            <optgroup label="Half marathon and marathon (30 and 60 minutes)">
-              <option value="marathon-male">Half marathon and marathon – men</option>
-              <option value="marathon-female">Half marathon and marathon – women</option>
-            </optgroup>
-            <optgroup label="Pentathlon">
-              <option value="pentathlon-male">Pentathlon – men</option>
-              <option value="pentathlon-female">Pentathlon – women</option>
-              <option value="double-pentathlon">Double pentathlon</option>
-            </optgroup>
-            <optgroup label="Other">
-              <option value="5min">5-minute sets</option>
-            </optgroup>
-          </select>
+        <p class="records-intro">Pick a lift, then narrow it down by time, kettlebell, gender, bodyweight class, age group, federation, or competition and test set. <strong>Records</strong> shows the best result in each category; <strong>Leaderboard</strong> ranks every lifter. Tap any result for the details and video.</p>
+        <div class="records-frame records-frame--finder" id="records-frame">
+          <iframe id="records-iframe" title="England kettlebell sport records" loading="lazy"
+            src="https://www.kettlebellrecords.org/records.html?embed=1&amp;theme=eka&amp;lock=nat&amp;nat=UK%20-%20England"></iframe>
         </div>
-
-        <div class="records-frame" id="records-frame">
-          <div class="records-consent" id="records-consent">
-            <p><strong>The records tables are kept in Google Sheets.</strong> Showing them loads the table from Google, which may set its own cookies.</p>
-            <p><label class="check"><input type="checkbox" id="records-remember" checked> Remember my choice on this device</label></p>
-            <button class="btn btn-primary" type="button" id="records-show">Show the records</button>
-          </div>
-        </div>
-        <p class="records-links"><a id="records-open" href="#" target="_blank" rel="noopener">Open this table in Google Sheets</a> (easier to scroll on a phone)</p>
+        <p class="records-links"><a id="records-open" href="https://www.kettlebellrecords.org/records.html?nat=UK%20-%20England" target="_blank" rel="noopener">Open the England records full screen</a> on kettlebellrecords.org (easier on a phone), or see <a href="https://www.kettlebellrecords.org/records.html" target="_blank" rel="noopener">every country</a>.</p>
       </div>
     </section>
 
     <section class="section" id="submit">
       <div class="wrap prose">
         <h2>Submit a result</h2>
-        <p>Set a new England result or record? Submit it using the results form. Have the competition name and date, your bodyweight, kettlebell weight and score to hand, and a link to the official results or video if you have one.</p>
+        <p>Set a new England result or record? Send it in: it takes a couple of minutes, checks your numbers as you go and shows you where the result places. Have the competition name and year, your bodyweight, kettlebell weight and reps to hand, and a link to the official results or a video if you have one.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeRfJFJeB2yPOIOzNqLDZ0vvEBaWPx0mIiYxHtg_reVrGLiVg/viewform" target="_blank" rel="noopener">Open the results form</a>
+          <a class="btn btn-primary" href="https://www.kettlebellrecords.org/submit.html" target="_blank" rel="noopener">Submit a result</a>
         </div>
-        <p class="small-print">The results tables and form are run by <a href="https://www.kettlebellrecords.org/england.html">Kettlebell Sport Results, Ranks &amp; Records</a> (kettlebellrecords.org), which also publishes results from other countries.</p>
+        <p>Is a video, club or bodyweight missing from one of your results? Open the result and choose <strong>Add missing info</strong>.</p>
+        <p class="small-print">The records are run by <a href="https://www.kettlebellrecords.org/" target="_blank" rel="noopener">Kettlebell Sport Results, Ranks &amp; Records</a> (kettlebellrecords.org), which also publishes results from other countries. Test sets count as records only when they have a video.</p>
       </div>
     </section>
 
     <script>
       (function () {
-        var base = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR3IpckvYxUsOYfT_smcIWSNTK4OWHbGtwSUGoWXhWnLntwPuIt81PAdGLvnLdYiasjgtMhd0Rd-Pzm/pubhtml';
-        // Tab ids in the England results spreadsheet (same sheet as kettlebellrecords.org/england.html)
-        var gids = {
-          'biathlon-male': '693484367', 'biathlon-female': '562936350',
-          'jerks10-male': '290970331', 'jerks10-female': '2066802337',
-          'snatch10-male': '761833903', 'snatch10-female': '183445926',
-          'lc10-male': '260710646', 'lc10-female': '142116652',
-          'oalc10': '2124663167', 'oaj10': '810517552',
-          'snatch12-male': '455110014', 'snatch12-female': '2100952594',
-          'marathon-male': '1406913852', 'marathon-female': '1874858257',
-          'pentathlon-male': '513763048', 'pentathlon-female': '844328837',
-          'double-pentathlon': '256399873', 'ikmf-games': '1772408957', '5min': '2037254256'
+        // Links to the old tables (records.html#snatch10-male) open the matching view
+        var views = {
+          'biathlon-male': 'd=Biathlon&lift=BI&g=M', 'biathlon-female': 'd=Biathlon&lift=BI&g=F',
+          'jerks10-male': 'd=Jerk&lift=J&dur=10&g=M', 'jerks10-female': 'd=Jerk&lift=J&dur=10&g=F',
+          'snatch10-male': 'd=Snatch&lift=SN&dur=10&g=M', 'snatch10-female': 'd=Snatch&lift=SN&dur=10&g=F',
+          'lc10-male': 'd=Long%20Cycle&lift=LC&dur=10&g=M', 'lc10-female': 'd=Long%20Cycle&lift=LC&dur=10&g=F',
+          'oalc10': 'd=Long%20Cycle&lift=OALC&dur=10', 'oaj10': 'd=Jerk&lift=OAJ&dur=10',
+          'snatch12-male': 'd=Snatch&lift=SN&dur=12&g=M', 'snatch12-female': 'd=Snatch&lift=SN&dur=12&g=F',
+          'marathon-male': 'dur=30&g=M', 'marathon-female': 'dur=30&g=F',
+          'pentathlon-male': 'd=Pentathlon&lift=PEN&g=M', 'pentathlon-female': 'd=Pentathlon&lift=PEN&g=F',
+          'double-pentathlon': 'd=Pentathlon&lift=DPEN', 'ikmf-games': 'd=Push%20Press', '5min': 'dur=5'
         };
-        var KEY = 'eka-records-consent';
-        var select = document.getElementById('records-category');
-        var frame = document.getElementById('records-frame');
-        var openLink = document.getElementById('records-open');
-        var shown = false;
-
-        function remembered() { try { return localStorage.getItem(KEY) === 'yes'; } catch (e) { return false; } }
-        function url(gid, embed) { return base + '?gid=' + gid + '&single=true' + (embed ? '&widget=true&headers=false' : ''); }
-
-        function load() {
-          var gid = gids[select.value];
-          openLink.href = url(gid, false);
-          if (!shown) return;
-          frame.innerHTML = '';
-          var f = document.createElement('iframe');
-          f.src = url(gid, true);
-          f.title = 'England results: ' + select.options[select.selectedIndex].text;
-          f.loading = 'lazy';
-          frame.appendChild(f);
-        }
-
-        function show() {
-          if (document.getElementById('records-remember') && document.getElementById('records-remember').checked) {
-            try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
-          }
-          shown = true; load();
-        }
-
-        // Pick a table from the link, e.g. records.html#snatch10-male
-        var h = (location.hash || '').slice(1);
-        if (gids[h]) select.value = h;
-        select.addEventListener('change', function () {
-          if (history.replaceState) history.replaceState(null, '', '#' + select.value);
-          load();
-        });
-        document.getElementById('records-show').addEventListener('click', show);
-        if (remembered()) shown = true;
-        load();
+        var h = (location.hash || '').slice(1), v = views[h];
+        if (!v) return;
+        var f = document.getElementById('records-iframe'), o = document.getElementById('records-open');
+        f.src = f.src + '&' + v;
+        o.href = o.href + '&' + v;
       })();
     </script>
