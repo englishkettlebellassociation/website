@@ -806,7 +806,7 @@ def coming_soon(section):
 
 RECORDS_KEEP = ("id", "lift", "g", "name", "score", "unit", "kb", "kb2", "dur", "ikmf", "rpm", "parts", "pent", "bw", "bwop",
                 "age", "ag", "agl", "club", "coach", "comp", "info", "year", "set", "fed", "rules", "hc", "hcm", "rat", "ratby",
-                "rank", "rankraw", "video", "yt", "table", "flags", "from", "fromlift", "alsoin", "alias", "added")
+                "rank", "rankraw", "video", "vlabels", "yt", "table", "flags", "from", "fromlift", "alsoin", "alias", "added")
 
 
 def build_records():

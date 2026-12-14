@@ -202,9 +202,13 @@
     add('Notes', esc(r.info));
     add('Results table', r.table ? '<a href="' + esc(r.table) + '" target="_blank" rel="noopener">Open<span class="sr-only"> (opens in a new tab)</span></a>' : '');
     if (r.from) add('From', 'The ' + (LIFT[r.lift][2] === 'Snatch' ? 'snatch' : 'jerk') + ' half of a ' + (r.fromlift === 'MAR' ? 'marathlon' : 'biathlon'));
-    var video = '';
-    if (r.yt) video = '<div class="rec-video" data-yt="' + esc(r.yt) + '"><button type="button" class="btn btn-primary btn-small" data-play>▶ Play the video</button></div>';
-    else if (r.video) video = '<p><a href="' + esc(r.video[0]) + '" target="_blank" rel="noopener">Watch the video<span class="sr-only"> (opens in a new tab)</span></a></p>';
+    // every video the result has: a biathlon may have one for the jerks and one for the snatches
+    var vids = r.video || [], video = vids.map(function (u, i) {
+      var id = (u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/) || [])[1];
+      var label = (r.vlabels && r.vlabels[i]) || (vids.length > 1 ? 'Video ' + (i + 1) : 'the video');
+      return id ? '<div class="rec-video" data-yt="' + esc(id) + '"><button type="button" class="btn btn-primary btn-small" data-play>▶ Play ' + esc(label.replace(/^the /, 'the ')) + '</button></div>'
+        : '<p><a href="' + esc(u) + '" target="_blank" rel="noopener">Watch ' + esc(label) + '<span class="sr-only"> (opens in a new tab)</span></a></p>';
+    }).join('');
     var id = r.from || r.id, missing = [];
     if (!r.video) missing.push('video'); if (!r.club) missing.push('club'); if (!r.bw) missing.push('bodyweight');
     return '<div class="rec-detail">' + video + '<dl class="rec-facts">' + f.join('') + '</dl>' +

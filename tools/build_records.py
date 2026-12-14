@@ -334,6 +334,7 @@ def build_result(row, idx, pent, rownum):
     vids = urls_in(g("video"))
     if vids:
         r["video"] = vids
+        if family == "Biathlon" and len(vids) == 2: r["vlabels"] = ["Jerk video", "Snatch video"]
         yt = youtube_id(vids[0])
         if yt: r["yt"] = yt
     tables = urls_in(g("table"))
@@ -407,9 +408,21 @@ def biathlon_parts(r):
     out = []
     for code, reps, kb, suffix in ((jerk_lift, vals[0], r.get("kb"), "j"), ("SN", vals[1], r.get("kb2") or r.get("kb"), "s")):
         p = {k: r[k] for k in PART_KEEP if k in r}
-        p.update({"lift": code, "dur": dur, "score": reps, "unit": "reps", "id": r["id"][:7] + suffix, "from": r["id"],
-                  "fromlift": r["lift"]})
+        p.update({"lift": code, "dur": dur, "score": reps, "unit": "reps", "id": r["id"][:7] + suffix})
+        if r["lift"] == "MAR":
+            # a marathlon isn't shown as a discipline of its own: its two 30' sets are ordinary jerk and snatch results
+            p["info"] = ("Lifted as part of a marathlon (30' jerk + 30' snatch). " + r.get("info", "")).strip()
+        else:
+            p.update({"from": r["id"], "fromlift": r["lift"]})
         if code in ("SN", "OAJ"): p["hc"] = "One hand change"
+        # two videos on a biathlon or marathlon: the jerk set first, then the snatch set (as lifters enter them)
+        vids = r.get("video") or []
+        if len(vids) == 2:
+            v = vids[0] if suffix == "j" else vids[1]
+            p["video"] = [v]
+            yt = youtube_id(v)
+            if yt: p["yt"] = yt
+            else: p.pop("yt", None)
         if kb:
             p["kb"] = kb
             coef = ikmf_coef(kb)
@@ -431,6 +444,7 @@ def build_results(rows):
     # A biathlon is a 10' jerk set plus a 10' snatch set (a marathlon: 30' each), so each half also counts
     # as a result of its own: the 10' snatch records include the snatch from every biathlon, and so on.
     built += [part for r in built for part in biathlon_parts(r)]
+    built = [r for r in built if r["lift"] != "MAR"]   # only its two sets are shown (see biathlon_parts)
     # unique ids (two rows typed at the same second)
     used = set()
     for r in built:
