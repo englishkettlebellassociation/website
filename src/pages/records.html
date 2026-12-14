@@ -1,50 +1,55 @@
 ---
 title: England records
 lede: Results, ranks and records set by English lifters in every format: 10- and 12-minute sets, half marathon, marathon, biathlon and pentathlon.
-description: Search English kettlebell sport results and records by lift, time, kettlebell, gender, bodyweight and age group, and submit a new result.
+description: Search English kettlebell sport results by lift, time, kettlebell, gender, bodyweight and age group, ranked by IKMF points, and submit a new result.
 section: records
 ---
-    <section class="section">
+    <section class="section" id="find">
       <div class="wrap">
-        <p class="records-intro">Every result by an English lifter, ranked by IKMF points (reps × the kettlebell’s IKMF coefficient, both bells counted for two-bell lifts). Pick a lift, then narrow it down by bells, time, kettlebell, gender, bodyweight class, age group, federation, or competition and test set. <strong>★ Category best</strong> marks the best English result in each category. Tap any result for the details and video.</p>
-        <div class="records-frame records-frame--finder" id="records-frame">
-          <iframe id="records-iframe" title="England kettlebell sport records" loading="lazy"
-            src="https://www.kettlebellrecords.org/records.html?embed=1&amp;theme=eka&amp;lock=nat&amp;nat=UK%20-%20England"></iframe>
-        </div>
-        <p class="records-links"><a id="records-open" href="https://www.kettlebellrecords.org/records.html?nat=UK%20-%20England" target="_blank" rel="noopener">Open the England results full screen</a> on kettlebellrecords.org (easier on a phone), or see <a href="https://www.kettlebellrecords.org/records.html" target="_blank" rel="noopener">every country</a>.</p>
+        <p class="section-intro">Every result by an English lifter, ranked by IKMF points: reps × the kettlebell’s IKMF coefficient, so a heavier kettlebell counts for more. Choose women or men, then narrow it down. Tap a result for the details and video. <span id="rec-updated"></span></p>
+        <form class="finder rec-finder" id="rec-form" onsubmit="return false" novalidate>
+          <div class="rec-gender" role="group" aria-label="Women or men">
+            <button type="button" data-g="">Everyone</button>
+            <button type="button" data-g="F">Women <span class="count"></span></button>
+            <button type="button" data-g="M">Men <span class="count"></span></button>
+          </div>
+          <div class="finder-row">
+            <div class="finder-field"><label for="rec-lift">Lift</label><select id="rec-lift" name="lift"></select></div>
+            <div class="finder-field"><label for="rec-dur">Time</label><select id="rec-dur" name="dur"></select></div>
+            <div class="finder-field"><label for="rec-kb">Kettlebell</label><select id="rec-kb" name="kb"></select></div>
+            <div class="finder-field"><label for="rec-q">Search</label><input id="rec-q" class="rec-input" type="search" placeholder="Name, club, competition" autocomplete="off"></div>
+          </div>
+          <details class="rec-more-filters" id="rec-more-filters">
+            <summary>More filters</summary>
+            <div class="finder-row">
+              <div class="finder-field"><label for="rec-ag">Age group</label><select id="rec-ag" name="ag"></select></div>
+              <div class="finder-field"><label for="rec-bw">Bodyweight class</label><select id="rec-bw" name="bw"></select></div>
+              <div class="finder-field"><label for="rec-set">Competition or test set</label><select id="rec-set" name="set"></select></div>
+            </div>
+            <div class="finder-checks">
+              <label><input type="checkbox" name="rec"> ★ Category bests only</label>
+              <label><input type="checkbox" name="v"> With video only</label>
+              <label><input type="checkbox" name="ut"> Include test sets without video</label>
+            </div>
+          </details>
+          <p class="rec-clear"><button type="button" class="link-button" data-reset>Clear all filters</button></p>
+        </form>
+        <p class="finder-summary" id="rec-summary" aria-live="polite"></p>
+        <ol class="rec-list" id="rec-list"></ol>
+        <p class="actions"><button type="button" class="btn btn-outline" id="rec-more" hidden>Show more</button></p>
+        <p class="small-print">Two-bell lifts count both bells. A biathlon adds its two halves, and its snatch and jerk halves also appear under Snatch and Jerk. Pentathlon points are used as they are. <strong>★ Category best</strong> is the best English result in its category: the same lift, time, kettlebell, gender, bodyweight class and age group. These are results as sent in and checked by volunteers, not official federation records. Test sets count only with a video. The same results, from every country, are on <a href="https://www.kettlebellrecords.org/records.html">kettlebellrecords.org</a>.</p>
       </div>
     </section>
 
     <section class="section" id="submit">
       <div class="wrap prose">
         <h2>Submit a result</h2>
-        <p>Set a new England result or record? Send it in: it takes a couple of minutes, checks your numbers as you go and shows you where the result places. Have the competition name and year, your bodyweight, kettlebell weight and reps to hand, and a link to the official results or a video if you have one.</p>
+        <p>Set a new England result? Send it in: it takes a couple of minutes, checks your numbers as you go and shows you where the result places. Have the competition name and year, your bodyweight, kettlebell weight and reps to hand, and a link to the official results or a video if you have one.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://www.kettlebellrecords.org/submit.html" target="_blank" rel="noopener">Submit a result</a>
+          <a class="btn btn-primary" href="https://www.kettlebellrecords.org/submit.html">Submit a result</a>
         </div>
-        <p>Is a video, club or bodyweight missing from one of your results? Open the result and choose <strong>Add missing info</strong>.</p>
-        <p class="small-print">The records are run by <a href="https://www.kettlebellrecords.org/" target="_blank" rel="noopener">Kettlebell Sport Results, Ranks &amp; Records</a> (kettlebellrecords.org), which also publishes results from other countries. Test sets count as records only when they have a video.</p>
+        <p>Is a video, club or bodyweight missing from one of your results? Open the result above and choose <strong>Add missing info</strong>.</p>
       </div>
     </section>
 
-    <script>
-      (function () {
-        // Links to the old tables (records.html#snatch10-male) open the matching view
-        var views = {
-          'biathlon-male': 'd=Biathlon&lift=BI&g=M', 'biathlon-female': 'd=Biathlon&lift=BI&g=F',
-          'jerks10-male': 'd=Jerk&lift=J&dur=10&g=M', 'jerks10-female': 'd=Jerk&lift=J&dur=10&g=F',
-          'snatch10-male': 'd=Snatch&lift=SN&dur=10&g=M', 'snatch10-female': 'd=Snatch&lift=SN&dur=10&g=F',
-          'lc10-male': 'd=Long%20Cycle&lift=LC&dur=10&g=M', 'lc10-female': 'd=Long%20Cycle&lift=LC&dur=10&g=F',
-          'oalc10': 'd=Long%20Cycle&lift=OALC&dur=10', 'oaj10': 'd=Jerk&lift=OAJ&dur=10',
-          'snatch12-male': 'd=Snatch&lift=SN&dur=12&g=M', 'snatch12-female': 'd=Snatch&lift=SN&dur=12&g=F',
-          'marathon-male': 'dur=30&g=M', 'marathon-female': 'dur=30&g=F',
-          'pentathlon-male': 'd=Pentathlon&lift=PEN&g=M', 'pentathlon-female': 'd=Pentathlon&lift=PEN&g=F',
-          'double-pentathlon': 'd=Pentathlon&lift=DPEN', 'ikmf-games': 'd=Push%20Press', '5min': 'dur=5'
-        };
-        var h = (location.hash || '').slice(1), v = views[h];
-        if (!v) return;
-        var f = document.getElementById('records-iframe'), o = document.getElementById('records-open');
-        f.src = f.src + '&' + v;
-        o.href = o.href + '&' + v;
-      })();
-    </script>
+    <script src="assets/js/records.js"></script>

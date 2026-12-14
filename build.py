@@ -804,6 +804,28 @@ def coming_soon(section):
 '''
 
 
+RECORDS_KEEP = ("id", "lift", "g", "name", "score", "unit", "kb", "kb2", "dur", "ikmf", "rpm", "parts", "pent", "bw", "bwop",
+                "age", "ag", "agl", "club", "coach", "comp", "info", "year", "set", "fed", "rules", "hc", "hcm", "rat", "ratby",
+                "rank", "rankraw", "video", "yt", "table", "flags", "from", "fromlift", "alsoin", "alias", "added")
+
+
+def build_records():
+    """England records page: the English results from the kettlebellrecords results sheet.
+    The workflow runs tools/build_records.py first (the same script kettlebellrecords.org uses), which reads the
+    sheet's published CSV and writes records-data/results.json. If that didn't run or failed, the page loads
+    kettlebellrecords.org's copy instead, so it is never empty."""
+    src = ROOT / "records-data" / "results.json"
+    if not src.exists():
+        print("records: no records-data/results.json (the page will use kettlebellrecords.org's data)")
+        return
+    data = json.loads(src.read_text(encoding="utf-8"))
+    eng = [{k: r[k] for k in RECORDS_KEEP if k in r} for r in data["results"] if str(r.get("nat", "")).startswith("UK - England")]
+    out = OUT / "assets" / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "records.json").write_text(json.dumps({"meta": data.get("meta", {}), "results": eng}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"records: {len(eng)} English results")
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -828,6 +850,7 @@ def main():
         shutil.copy(ranks, docs / "eka-ranks.xlsx")   # the download link on the EKA ranks page
     build_photos()
     build_certificates()
+    build_records()
 
     built = set()
     for path in sorted((SRC / "pages").glob("*.html")):
