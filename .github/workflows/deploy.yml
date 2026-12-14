@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # every hour, so new results from the kettlebellrecords sheet reach the England records page
+  schedule:
+    - cron: "23 * * * *"
 
 permissions:
   contents: read
@@ -23,6 +26,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install openpyxl pillow
+      - name: England records data from the results sheet
+        # the same script kettlebellrecords.org uses; if it fails, the page uses kettlebellrecords.org's copy
+        continue-on-error: true
+        env:
+          RESULTS_CSV_URL: ${{ vars.RESULTS_CSV_URL }}
+        run: python3 tools/build_records.py --out records-data
       - run: python3 build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
