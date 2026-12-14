@@ -14,7 +14,7 @@
     LC: ['Long Cycle (two bells)', 2, 'Long Cycle'], OALC: ['One Arm Long Cycle', 1, 'Long Cycle'],
     J: ['Jerk (two bells)', 2, 'Jerk'], OAJ: ['One Arm Jerk', 1, 'Jerk'],
     SN: ['Snatch', 1, 'Snatch'], DSN: ['Double Snatch', 2, 'Snatch'],
-    BI: ['Biathlon', 2, 'Biathlon'], SBI: ['Single Bell Biathlon', 1, 'Biathlon'], MAR: ['Marathlon', 2, 'Biathlon'],
+    BI: ['Biathlon', 2, 'Biathlon'], SBI: ['Single Bell Biathlon', 1, 'Biathlon'], MAR: ['Marathlon', 2, 'Marathlon'],
     OAHS: ['One Arm Half Snatch', 1, 'Half Snatch'], DHS: ['Double Half Snatch', 2, 'Half Snatch'],
     PEN: ['Pentathlon', 1, 'Pentathlon'], DPEN: ['Double Bell Pentathlon', 2, 'Pentathlon'],
     LCPP: ['Long Cycle Push Press', 2, 'Push Press'], DSPP: ['Double Strict Push Press', 2, 'Push Press']
