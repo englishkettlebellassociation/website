@@ -334,51 +334,6 @@ details > *:not(summary) { margin-top: 0; }
 .records-links { margin-top: 0.75rem; font-size: 0.95rem; color: var(--steel); }
 .small-print { font-size: 0.9rem; color: var(--steel); }
 @media (max-width: 600px) { .records-frame { height: 70vh; min-height: 380px; } }
-/* England records: ranked results list (records.js) */
-.rec-gender { display: flex; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; width: fit-content; max-width: 100%; }
-.rec-gender button { font: 700 1.05rem var(--body); padding: 0.7rem 1.2rem; border: 0; background: var(--surface); color: var(--navy); cursor: pointer; }
-.rec-gender button + button { border-left: 2px solid var(--navy); }
-.rec-gender button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
-.rec-gender .count { font-weight: 400; font-size: 0.85rem; opacity: 0.8; margin-left: 0.2rem; }
-@media (max-width: 560px) { .rec-gender { width: 100%; } .rec-gender button { flex: 1; padding: 0.7rem 0.4rem; } }
-.rec-input { width: 100%; box-sizing: border-box; font: 400 1rem var(--body); padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
-.rec-finder .finder-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
-@media (max-width: 560px) { .rec-finder .finder-row { grid-template-columns: 1fr 1fr; } .rec-finder .finder-field label { font-size: 0.9rem; } }
-/* not the FAQ look: full width, no divider */
-.rec-finder details, .rec-row details { max-width: none; border-bottom: 0; }
-.rec-more-filters > summary { cursor: pointer; font-weight: 700; color: var(--navy); width: fit-content; padding: 0.2rem 0; list-style-position: inside; }
-.rec-more-filters[open] > summary { color: var(--navy); }
-.rec-row details[open] summary { color: inherit; }
-.rec-more-filters[open] > summary { margin-bottom: 0.9rem; }
-.rec-clear { margin: 0; font-size: 0.95rem; }
-.rec-list { list-style: none; margin: 0.75rem 0 1rem; padding: 0; display: grid; gap: 0.6rem; max-width: none; width: 100%; }
-.rec-row details { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 8px; max-width: none; }
-.rec-row details[open] { border-left-color: var(--red); }
-.rec-row summary { list-style: none; cursor: pointer; font-weight: 400; display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 0.9rem; align-items: center; padding: 0.8rem 1rem; }
-.rec-row summary::-webkit-details-marker { display: none; }
-.rec-row summary:hover .rec-name { color: var(--red); }
-.rec-pos { font: 700 1.6rem/1 var(--display); color: var(--steel); text-align: center; font-variant-numeric: lining-nums tabular-nums; }
-.rec-row:first-child .rec-pos { color: var(--red); }
-.rec-who { min-width: 0; display: grid; gap: 0.1rem; }
-.rec-name { font: 700 1.3rem/1.15 var(--display); color: var(--ink); }
-.rec-meta { color: var(--steel); font-size: 0.92rem; }
-.rec-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
-.rec-score { display: grid; justify-items: end; gap: 0.1rem; text-align: right; }
-.rec-num { font: 700 2rem/1 var(--display); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.rec-unit { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--steel); }
-.rec-pts { font-size: 0.82rem; color: var(--steel); }
-.rec-detail { padding: 0 1rem 1rem calc(2.6rem + 1.9rem); display: grid; gap: 0.8rem; }
-.rec-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; margin: 0; font-size: 0.95rem; }
-.rec-facts dt { color: var(--steel); }
-.rec-facts dd { margin: 0; font-weight: 600; }
-.rec-video iframe { width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; display: block; }
-.rec-links { margin: 0; font-size: 0.95rem; }
-.rec-empty { padding: 2rem 1rem; text-align: center; color: var(--steel); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-@media (max-width: 560px) {
-  .rec-row summary { grid-template-columns: 1.8rem 1fr auto; gap: 0.6rem; padding: 0.7rem; }
-  .rec-name { font-size: 1.15rem; } .rec-num { font-size: 1.6rem; }
-  .rec-detail { padding: 0 0.8rem 0.9rem; }
-}
 
 .formats .status { font-weight: 600; letter-spacing: 0.02em; }
 .formats-note { margin-top: 1rem; font-size: 0.9rem; color: var(--steel); }
@@ -540,7 +495,7 @@ details > *:not(summary) { margin-top: 0; }
 .cal-filter.is-on { background: #0c3b5e; border-color: #0c3b5e; color: #fff; }
 .event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .event-month-head { font: 700 1.3rem var(--display); margin-top: 0.75rem; }
-.event { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; }
+.event { display: grid; grid-template-columns: 6.5rem 1fr 10rem; gap: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; }
 .event[hidden] { display: none; }
 .event-date { background: #0c3b5e; color: #fff; border-radius: 6px; text-align: center; padding: 0.8rem 0.4rem; align-self: start; }
 .event-day { display: block; font: 700 1.6rem/1.1 var(--display); font-variant-numeric: lining-nums; }
@@ -832,3 +787,13 @@ details > *:not(summary) { margin-top: 0; }
 .link-button { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; text-decoration: underline; cursor: pointer; }
 /* Anything marked hidden stays hidden, even if a class gives it a display style (e.g. a sent form) */
 [hidden] { display: none !important; }
+
+/* Event posters (or the federation's logo when there's no poster) */
+.event-poster { align-self: start; }
+.event-poster img { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--line); background: #fff; }
+.event-poster a:hover img, .event-poster a:focus img { outline: 3px solid var(--red); outline-offset: 2px; }
+.event-poster.is-logo { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1rem; display: grid; place-items: center; }
+.event-poster.is-logo img { border: 0; width: auto; max-width: 100%; max-height: 6rem; border-radius: 0; }
+.event:has(.event-poster[hidden]) { grid-template-columns: 6.5rem 1fr; }
+@media (max-width: 860px) { .event { grid-template-columns: 6.5rem 1fr; } .event-poster { grid-column: 2; max-width: 14rem; } .event-poster.is-logo { max-width: 9rem; } }
+@media (max-width: 600px) { .event { grid-template-columns: 1fr; } .event-poster { grid-column: auto; } }

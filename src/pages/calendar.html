@@ -65,6 +65,25 @@ section: compete
           return URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
         }
 
+        // The event's poster if there is one, otherwise the federation's logo
+        var LOGOS = [[/ikmf/i, 'ikmf.png'], [/iukl/i, 'iukl.png'], [/wksf/i, 'wksf.png'], [/grassroots/i, 'grassroots.jpg'], [/tokcc/i, 'tokcc.jpg']];
+        function poster(e) {
+          var box = el('div', 'event-poster');
+          if (e.poster) {
+            var a = el('a'); a.href = e.poster; a.target = '_blank'; a.rel = 'noopener';
+            var img = el('img'); img.src = e.poster; img.alt = 'Poster for ' + e.name + ' (opens full size)'; img.loading = 'lazy';
+            a.appendChild(img); box.appendChild(a);
+            return box;
+          }
+          var fed = e.fed || '', file = null;
+          LOGOS.forEach(function (l) { if (!file && l[0].test(fed)) file = 'logos/' + l[1]; });
+          if (!file && /\beka\b/i.test(fed)) file = 'eka-logo.png';
+          if (!file) { box.hidden = true; return box; }
+          box.className += ' is-logo';
+          var lg = el('img'); lg.src = 'assets/img/' + file; lg.alt = fed + ' logo'; lg.loading = 'lazy'; box.appendChild(lg);
+          return box;
+        }
+
         function card(e) {
           var s = d(e.start), en = d(e.end || e.start);
           var li = el('li', 'event'); li.setAttribute('data-type', e.type);
@@ -73,6 +92,10 @@ section: compete
           var same = s.getMonth() === en.getMonth() && s.getFullYear() === en.getFullYear();
           date.appendChild(el('span', 'event-day', +s === +en ? String(s.getDate()) : (same ? s.getDate() + '–' + en.getDate() : s.getDate() + ' ' + MONTHS[s.getMonth()] + ' –')));
           date.appendChild(el('span', 'event-month', same || +s === +en ? MONTHS[s.getMonth()] + ' ' + s.getFullYear() : en.getDate() + ' ' + MONTHS[en.getMonth()] + ' ' + en.getFullYear()));
+          if (e.status === 'Provisional') {   // only the month is known: don't show a day that isn't real
+            date.firstChild.textContent = MONTHS[s.getMonth()];
+            date.lastChild.textContent = String(s.getFullYear());
+          }
           li.appendChild(date);
           var body = el('div', 'event-body');
           var tags = el('p', 'event-tags');
@@ -88,7 +111,11 @@ section: compete
           if (e.timetable) { var tt = el('p', 'event-timetable'); tt.appendChild(el('strong', null, 'Timetable: ')); tt.appendChild(document.createTextNode(e.timetable)); body.appendChild(tt); }
 
           var box = el('div', 'event-entry');
-          if (e.type === 'England team event') {
+          if (e.type === 'England team event' && e.status === 'Provisional') {
+            box.appendChild(el('h4', null, 'Entering with the England team'));
+            box.appendChild(el('p', null, 'Qualification and entry deadlines will be shown here once the organiser confirms the dates.'));
+            var lk = el('p', 'event-entry-links'), qa = el('a', null, 'How to qualify'); qa.href = 'qualification.html'; lk.appendChild(qa); box.appendChild(lk);
+          } else if (e.type === 'England team event') {
             box.appendChild(el('h4', null, 'Entering with the England team'));
             var ul = el('ul');
             var track = (e.track || 'TBC').toLowerCase();
@@ -141,6 +168,7 @@ section: compete
           var c = el('a', null, 'Add to my calendar'); c.href = ics(e); c.download = e.name.replace(/[^A-Za-z0-9 ]/g, '').trim() + '.ics'; foot.appendChild(c);
           body.appendChild(foot);
           li.appendChild(body);
+          li.appendChild(poster(e));
           return li;
         }
 

@@ -73,7 +73,7 @@ EKA.eventsFromCsv = function (text) {
       track: get(r, 'selection track') || 'TBC', qual: get(r, 'qualification needed'),
       ekaDeadline: EKA.isoDate(get(r, 'eka entry and payment deadline')), ekaFee: get(r, 'fee payable to the eka'),
       ekaPay: get(r, 'eka entry and payment link'), link: get(r, 'event link'),
-      timetable: get(r, 'timetable'), tbc: /follow|tbc|to be confirmed/i.test(get(r, 'details') || '')
+      timetable: get(r, 'timetable'), poster: /^https:\/\//i.test(get(r, 'poster') || '') ? get(r, 'poster') : null, tbc: /follow|tbc|to be confirmed/i.test(get(r, 'details') || '')
     };
   }).filter(function (e) { return e.name && e.start; });
 };

@@ -388,6 +388,47 @@ def build_photos():
         print(f"Photos: {len(items)} in '{folder.name}'")
 
 
+POSTERS = {}   # lower-case file name (with and without extension) -> published path
+
+
+def build_posters():
+    """Event posters in content/posters are resized and published at assets/img/posters/.
+    Put the poster's file name in the calendar's Poster column to show it on the event."""
+    root = CONTENT / "posters"
+    if not root.exists():
+        return
+    from PIL import Image, ImageOps
+    out = OUT / "assets" / "img" / "posters"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in sorted(root.iterdir()):
+        if f.suffix.lower() not in PHOTO_TYPES or f.name.startswith("."):
+            continue
+        slug = re.sub(r"[^a-z0-9]+", "-", f.stem.lower()).strip("-")[:80] or "poster"
+        try:
+            with Image.open(f) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                im.thumbnail((1600, 1600), Image.LANCZOS)
+                im.save(out / (slug + ".jpg"), "JPEG", quality=85, optimize=True, progressive=True)
+        except Exception as ex:
+            print(f"  poster skipped, couldn't open {f.name}: {ex}")
+            continue
+        POSTERS[f.name.lower()] = POSTERS[f.stem.lower()] = f"assets/img/posters/{slug}.jpg"
+    print(f"Posters: {len(POSTERS) // 2}")
+
+
+def poster_for(v):
+    """The Poster column: a file in content/posters, or a full web address of an image."""
+    if not v:
+        return None
+    v = str(v).strip()
+    if re.match(r"^https://", v, re.I):
+        return v
+    hit = POSTERS.get(v.lower())
+    if not hit:
+        print(f"  WARNING: poster '{v}' is not in content/posters - federation logo shown instead")
+    return hit
+
+
 ATHLETES = []   # filled by build_certificates()
 
 # Words that mark a rank certificate (in the file name, or a subfolder such as "Ranks")
@@ -670,6 +711,7 @@ def load_calendar():
             "track": (rec.get("selection track") or "TBC"), "qual": rec.get("qualification needed"),
             "ekaDeadline": rec.get("eka entry and payment deadline"), "ekaFee": rec.get("fee payable to the eka"),
             "ekaPay": rec.get("eka entry and payment link") or rec.get("eka payment link"), "link": rec.get("event link"),
+            "poster": poster_for(rec.get("poster")),
         })
     events.sort(key=lambda e: e["start"])
     print(f"Calendar: {len(events)} events from {path.name}")
@@ -804,28 +846,6 @@ def coming_soon(section):
 '''
 
 
-RECORDS_KEEP = ("id", "lift", "g", "name", "score", "unit", "kb", "kb2", "dur", "ikmf", "rpm", "parts", "pent", "bw", "bwop",
-                "age", "ag", "agl", "club", "coach", "comp", "info", "year", "set", "fed", "rules", "hc", "hcm", "rat", "ratby",
-                "rank", "rankraw", "video", "vlabels", "yt", "table", "flags", "from", "fromlift", "alsoin", "alias", "added")
-
-
-def build_records():
-    """England records page: the English results from the kettlebellrecords results sheet.
-    The workflow runs tools/build_records.py first (the same script kettlebellrecords.org uses), which reads the
-    sheet's published CSV and writes records-data/results.json. If that didn't run or failed, the page loads
-    kettlebellrecords.org's copy instead, so it is never empty."""
-    src = ROOT / "records-data" / "results.json"
-    if not src.exists():
-        print("records: no records-data/results.json (the page will use kettlebellrecords.org's data)")
-        return
-    data = json.loads(src.read_text(encoding="utf-8"))
-    eng = [{k: r[k] for k in RECORDS_KEEP if k in r} for r in data["results"] if str(r.get("nat", "")).startswith("UK - England")]
-    out = OUT / "assets" / "data"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "records.json").write_text(json.dumps({"meta": data.get("meta", {}), "results": eng}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"records: {len(eng)} English results")
-
-
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -849,8 +869,8 @@ def main():
     if ranks:
         shutil.copy(ranks, docs / "eka-ranks.xlsx")   # the download link on the EKA ranks page
     build_photos()
+    build_posters()
     build_certificates()
-    build_records()
 
     built = set()
     for path in sorted((SRC / "pages").glob("*.html")):
