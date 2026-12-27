@@ -162,12 +162,13 @@
     fillSelect(el.lift, uniq(forLift, function (r) { return /chosen/i.test(r.l) ? '' : family(r.l); }).sort(liftSort), 'Any lift', true);
     fillSelect(el.fed, uniq(forFed, function (r) { return r.f; }).sort(), 'Any federation');
     var kbs = uniq(forKb, function (r) { return /\d/.test(r.b) ? r.b : ''; });
-    // IKMF points targets work with any kettlebell (pairs for double lifts)
+    // IKMF points targets work with any kettlebell in 2kg steps (magnetic discs make the in-between weights), in pairs
+    // for double lifts. IUKL and WKSF, and IKMF lifts with a set kettlebell, only list the weights in the targets.
     var anySingle = forKb.some(function (r) { return r.b === '' && r.u === 'points' && !/^double/i.test(r.l); });
     var anyDouble = forKb.some(function (r) { return r.b === '' && r.u === 'points' && /^double/i.test(r.l); });
-    [8, 12, 16, 20, 24, 28, 32].forEach(function (k) {
+    Object.keys(COEF).map(Number).forEach(function (k) {
       if (anySingle && kbs.indexOf(k + 'kg') < 0) kbs.push(k + 'kg');
-      if (anyDouble && kbs.indexOf('2x' + k + 'kg') < 0) kbs.push('2x' + k + 'kg');
+      if (anyDouble && k <= 32 && kbs.indexOf('2x' + k + 'kg') < 0) kbs.push('2x' + k + 'kg');
     });
     fillSelect(el.kb, kbs.sort(kbSort), 'Any kettlebell');
   }

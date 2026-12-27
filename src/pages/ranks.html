@@ -264,7 +264,7 @@ section: records
           group.forEach(function (r) { var mk = minkb(r); PATHS[r.p].ranks.forEach(function (R) { cols.push({ v: points(r, R[0]), need: mk ? mk[R[1]] : null }); hd += '<th scope="col">' + (group.length > 1 ? PATHS[r.p].label.split(' ')[0] + ' ' : '') + R[2] + '</th>'; }); });
           t.innerHTML = hd + '</tr></thead>';
           var tb = document.createElement('tbody');
-          [8, 12, 16, 20, 24, 28, 32, 36, 40].forEach(function (k) {
+          Object.keys(COEF).map(Number).forEach(function (k) {
             var tr = document.createElement('tr'); var td = document.createElement('th'); td.scope = 'row'; td.textContent = (r0.r === 'double' ? '2×' : '') + k + 'kg'; tr.appendChild(td);
             cols.forEach(function (c) {
               var cell = document.createElement('td'), n = reps(c.v, k);
