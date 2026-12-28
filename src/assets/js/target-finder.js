@@ -174,13 +174,15 @@
   }
 
   // ---------- rendering ----------
-  // Competition kettlebell colours
+  // Competition kettlebell colours. 2kg steps take the colour of the next 4kg bell up, with black stripes (site.css)
   var KB_COLOUR = { 8: 'pink', 12: 'blue', 16: 'yellow', 20: 'purple', 24: 'green', 28: 'orange', 32: 'red', 36: 'grey', 40: 'white', 44: 'silver', 48: 'gold' };
+  function kbColour(k) { return k % 4 === 2 ? KB_COLOUR[k + 2] : KB_COLOUR[k]; }
   function kbChip(b) {
     var span = document.createElement('span'), k = kbNum(b);
-    span.className = 'kb-chip' + (KB_COLOUR[k] ? ' kb-' + k : '');
+    var c = kbColour(k);
+    span.className = 'kb-chip' + (c ? ' kb-' + k : '');
     span.textContent = b.replace(/^2x/, '2 × ');
-    if (KB_COLOUR[k]) span.title = KB_COLOUR[k].charAt(0).toUpperCase() + KB_COLOUR[k].slice(1) + ' competition kettlebell';
+    if (c) span.title = c.charAt(0).toUpperCase() + c.slice(1) + ' competition kettlebell' + (k % 4 === 2 ? ' with black stripes' : '');
     return span;
   }
   function fmtMin(t) { return String(t).replace(/\.5$/, '½'); }

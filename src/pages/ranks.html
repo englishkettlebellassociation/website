@@ -93,7 +93,7 @@ section: records
         };
         var PATH_ORDER = ['Amateur', 'Pro', 'Vet', 'Para'];
         var AGE_ORDER = ['Under 23', 'Open', '40-49', '50-59', '60-69', '70+', 'Para'];
-        var KB_COLOUR = { 8: 'pink', 12: 'blue', 16: 'yellow', 20: 'purple', 24: 'green', 28: 'orange', 32: 'red', 36: 'grey', 40: 'white' };
+        var KB_COLOUR = { 8: 'pink', 12: 'blue', 16: 'yellow', 20: 'purple', 24: 'green', 28: 'orange', 32: 'red', 36: 'grey', 40: 'white', 44: 'silver', 48: 'gold' };
         var uid = 0;
         function $(id) { return document.getElementById(id); }
         var el = { sex: $('fd-sex'), born: $('fd-born'), bw: $('fd-bw'), year: $('fd-year'), para: $('fd-para'), lift: $('fd-lift'), kb: $('fd-kb'),
@@ -160,7 +160,8 @@ section: records
         function chip(kg, dbl, plus) {
           var s = document.createElement('span'); s.className = 'kb-chip kb-' + kg;
           s.textContent = (dbl ? '2×' : '') + kg + 'kg' + (plus ? '+' : '');
-          if (KB_COLOUR[kg]) s.title = 'Minimum: ' + KB_COLOUR[kg] + ' competition kettlebell';
+          var step = kg % 4 === 2, c = KB_COLOUR[step ? +kg + 2 : kg];   // 2kg steps: next colour up, with black stripes
+          if (c) s.title = 'Minimum: ' + c + ' competition kettlebell' + (step ? ' with black stripes' : '');
           return s;
         }
         function repCap(lift) {
