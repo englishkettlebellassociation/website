@@ -20,9 +20,9 @@ section: compete
       <div class="wrap prose">
         <h2>Entering an England team event</h2>
         <ol class="steps">
-          <li><strong>Qualify</strong>Reach your <a href="qualification.html">qualification target</a> before the selection deadline shown for the event.</li>
+          <li><strong>Qualify</strong>Reach your <a href="qualification.html">qualification target</a> before the deadline shown for the event.</li>
           <li><strong>Accept your place</strong>For events with limited places, invited lifters have one week to accept.</li>
-          <li><strong>Pay your entry fee to the EKA</strong>Pay the EKA by its entry deadline, through your Membermojo account. Please choose bank transfer (BACS) if you can: it costs the EKA less than a card payment. <a href="membership.html#paying">How to pay the EKA</a>. Fees for international events are set by the organiser; the EKA collects them in pounds. For your first IUKL event of the year, the IUKL licence is paid at the same time.</li>
+          <li><strong>Pay your entry fee to the EKA</strong>Pay the EKA by its entry deadline, through your Membermojo account. The deadline is one week before the organiser’s early bird fee ends, so the EKA can enter the team at that rate. Please choose bank transfer (BACS) if you can: it costs the EKA less than a card payment. <a href="membership.html#paying">How to pay the EKA</a>. Fees for international events are set by the organiser; the EKA collects them in pounds. For your first IUKL event of the year, the IUKL licence is paid at the same time.</li>
           <li><strong>The EKA enters the team</strong>The EKA sends the organiser one entry form and one payment for the whole England team.</li>
         </ol>
         <p>Domestic and online competitions are entered directly with the organiser. Know of an event that’s missing? <a href="contact.html?topic=Competitions">Tell us about it</a>.</p>
@@ -122,25 +122,31 @@ section: compete
             box.appendChild(el('h4', null, 'Entering with the England team'));
             var ul = el('ul');
             var track = (e.track || 'TBC').toLowerCase();
-            if (track !== 'uncapped') {
-              // 9 weeks before, or the EKA payment deadline if that comes first
-              var accept = add(s, -63), payBy = d(e.ekaDeadline);
-              if (payBy && payBy < accept) accept = payBy;
-              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Qualify by', add(s, -70)));
-              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Accept your place by', accept));
+            var shut = e.ekaDeadline && d(e.ekaDeadline) < today;   // the EKA's entry deadline has passed
+            // The EKA's entry deadline: one week before the organiser's early bird fee ends (set in the calendar spreadsheet).
+            // Limited places are settled 10 and 9 weeks before the event, shown only if that's earlier.
+            var payBy = d(e.ekaDeadline);
+            if (!shut && track !== 'uncapped') {
+              var lim = track === 'capped' ? '' : 'If places are limited: ';
+              [['Qualify by', add(s, -70)], ['Accept your place by', add(s, -63)]].forEach(function (x) {
+                if (!payBy || x[1] < payBy) ul.appendChild(deadlineItem(lim + x[0], x[1]));
+              });
             }
-            if (track !== 'capped' && e.regClose) ul.appendChild(deadlineItem((track === 'uncapped' ? '' : 'If places are unlimited: ') + 'Qualify and enter by', add(d(e.regClose), -7)));
-            if (e.ekaDeadline) ul.appendChild(deadlineItem('Pay your entry fee to the EKA by', d(e.ekaDeadline)));
-            else ul.appendChild(el('li', null, 'EKA entry and payment deadline: to be announced'));
-            if (e.ekaFee) ul.appendChild(el('li', null, 'Entry fee, paid to the EKA: ' + e.ekaFee));
-            if (/iukl/i.test(e.fed || '')) {
+            if (shut) ul.appendChild(el('li', null, 'Entries to the England team have closed.'));
+            else if (payBy) ul.appendChild(deadlineItem('Qualify, enter and pay the EKA by', payBy));
+            else {
+              if (track !== 'capped' && e.regClose) ul.appendChild(deadlineItem((track === 'uncapped' ? '' : 'If places are unlimited: ') + 'Qualify and enter by', add(d(e.regClose), -7)));
+              ul.appendChild(el('li', null, 'EKA entry and payment deadline: to be announced'));
+            }
+            if (!shut && e.ekaFee) ul.appendChild(el('li', null, 'Entry fee, paid to the EKA: ' + e.ekaFee));
+            if (!shut && /iukl/i.test(e.fed || '')) {
               var lic = el('li', null, 'IUKL licence: €60 (€30 for para-athletes, none for under-18s), paid with your entry fee if this is your first IUKL event of the year. ');
               var la = el('a', null, 'About licences'); la.href = 'membership.html#licence'; lic.appendChild(la); ul.appendChild(lic);
             }
             box.appendChild(ul);
             var links = el('p', 'event-entry-links');
             var a = el('a', null, 'How to qualify'); a.href = 'qualification.html'; links.appendChild(a);
-            if (e.ekaPay) {
+            if (e.ekaPay && !shut) {
               var pay = el('a', 'btn btn-primary btn-small', 'Enter and pay'); pay.href = e.ekaPay;
               if (/^https?:/i.test(e.ekaPay)) { pay.target = '_blank'; pay.rel = 'noopener'; }   // an entry page on this site opens in the same tab
               links.appendChild(document.createTextNode(' ')); links.appendChild(pay);
@@ -168,7 +174,7 @@ section: compete
               box.appendChild(links2);
             }
           }
-          if (e.fees) box.appendChild(el('p', 'event-fees', 'Organiser’s entry fees: ' + e.fees));
+          if (e.fees && !shut) box.appendChild(el('p', 'event-fees', 'Organiser’s entry fees: ' + e.fees));
           body.appendChild(box);
 
           var foot = el('p', 'event-links');

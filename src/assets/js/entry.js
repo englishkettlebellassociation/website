@@ -53,6 +53,11 @@
     $('en-extra-decl').appendChild(lab);
   });
   if (isClosed) {
+    if (TEAM) {   // nothing left to do on a closed team event, so leave out how to enter and pay
+      $('ef-closes').textContent = 'Entries have closed';
+      $('ef-fees').parentNode.style.display = 'none';
+      $('ef-intro').style.display = 'none';
+    }
     $('entry-closed').hidden = false;
     $('entry-closed').textContent = 'Entries for the ' + C.event + ' have closed. You can still look up your targets below. Questions: ' + (C.contact || 'use the contact page') + '.';
   } else if (!C.scriptUrl) {

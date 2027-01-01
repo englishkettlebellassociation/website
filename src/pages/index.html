@@ -68,9 +68,10 @@ description: The official website of the English Kettlebell Association, the nat
           var dl = [];
           if (e.type === 'England team event') {
             var tr = (e.track || 'TBC').toLowerCase();
-            if (tr !== 'uncapped') { dl.push(['Qualify by', add(s, -70)]); dl.push(['Accept your place by', add(s, -63)]); }
-            if (tr !== 'capped' && e.regClose) dl.push(['Qualify and enter by', add(d(e.regClose), -7)]);
-            if (e.ekaDeadline) dl.push(['Pay the EKA by', d(e.ekaDeadline)]);
+            var payBy = e.ekaDeadline ? d(e.ekaDeadline) : null;
+            if (tr !== 'uncapped') [['Qualify by', add(s, -70)], ['Accept your place by', add(s, -63)]].forEach(function (x) { if (!payBy || x[1] < payBy) dl.push(x); });
+            if (!payBy && tr !== 'capped' && e.regClose) dl.push(['Qualify and enter by', add(d(e.regClose), -7)]);
+            if (payBy) dl.push(['Qualify, enter and pay by', payBy]);
           } else {
             if (e.regClose) dl.push(['Entries close', d(e.regClose)]);
             if (e.ekaDeadline) dl.push(['Pay the EKA fee by', d(e.ekaDeadline)]);
