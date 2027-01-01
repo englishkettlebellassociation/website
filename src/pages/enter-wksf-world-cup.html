@@ -1,0 +1,42 @@
+---
+title: Enter the WKSF World Cup
+lede: 2–4 April 2027, Turbigo, Italy. Enter with the England team, then pay your entry fee in the EKA store.
+description: Enter the WKSF Kettlebell World Cup 2027 in Turbigo, Italy with the England team: choose your lifts and categories, see your qualifying targets, then pay in the EKA store.
+section: compete
+---
+    <script>
+      /* ===== Event settings: edit these for each event =====
+         To make an entry page for another England team event, copy this file, give it a new name
+         (e.g. enter-iukl-worlds.html) and change these settings. Then put the page name in the event's
+         "EKA entry and payment link" column in content/calendar.xlsx.
+         scriptUrl: the web app address from tools/competition-entry-webapp.gs, set up in the EKA's Google account.
+                    One web app can take entries for every England team event. Leave it empty and the page
+                    shows the lifts and targets but doesn't take entries yet. */
+      window.EKA_ENTRY = {
+        kind: 'team',
+        event: 'WKSF World Cup 2027',
+        date: 'Friday 2 to Sunday 4 April 2027. Weigh-in is on Friday, 18:00 to 22:00; lifting is on Saturday and Sunday',
+        year: 2027,                                   // age groups use age at the end of this year
+        venue: 'Naviglio Centro Sportivo Turbigo, via Roma 44, 20029 Turbigo (MI), Italy',
+        closes: '2027-03-20T23:59:00',                // UK time: one week before the WKSF closes registration (27 March)
+        closesNote: 'If places are limited, the deadlines are earlier: qualify by 22 January 2027 and accept your place by 29 January 2027',
+        feeText: 'For each lift: €70 until 2 March, €90 from 3 to 10 March, €110 from 11 to 18 March, €130 from 19 March. Plus the WKSF anti-doping licence, €30, if this is your first WKSF international of the year.',
+        intro: 'Enter here first, then pay your entry fee in the EKA store. The EKA sends the organiser one entry for the whole England team. You need to be a current <a href="membership.html">EKA member</a> and to <a href="qualification.html">meet the qualifying standard</a>. Interested in the long cycle relay? Tell us in “Anything else?” at the end of the form.',
+        payLink: 'https://membermojo.co.uk/englishkettlebellassociation/store',
+        maxLifts: 8,                                  // different lifts per lifter: the WKSF letter sets no limit, so all 8
+        feds: ['WKSF'],
+        lifts: [                                      // the lifts on offer, named as in the qualification targets
+          "Two-arm long cycle 10'", "Biathlon 10'",
+          "One-arm long cycle 30'", "One-arm jerk 30'", "Snatch 30'",
+          "Snatch 10'", "Snatch 12'", "One-arm long cycle 10'",
+          "Long cycle 10'", "Jerk 10'"                // para-athletes
+        ],
+        askDob: true,
+        askQualified: true,
+        declarations: [],
+        contact: '',                                  // blank: lifters are pointed to the contact page
+        scriptUrl: 'https://script.google.com/macros/s/AKfycbwlC3KqYoQBCnhFKcQiHjoS3E6awvO7mv6_0YIeaAggMLQD0TwJgrrCmSkJsTpLYCadmw/exec'
+      };
+    </script>
+
+{{include:entry-form}}

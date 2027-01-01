@@ -123,8 +123,11 @@ section: compete
             var ul = el('ul');
             var track = (e.track || 'TBC').toLowerCase();
             if (track !== 'uncapped') {
+              // 9 weeks before, or the EKA payment deadline if that comes first
+              var accept = add(s, -63), payBy = d(e.ekaDeadline);
+              if (payBy && payBy < accept) accept = payBy;
               ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Qualify by', add(s, -70)));
-              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Accept your place by', add(s, -63)));
+              ul.appendChild(deadlineItem((track === 'capped' ? '' : 'If places are limited: ') + 'Accept your place by', accept));
             }
             if (track !== 'capped' && e.regClose) ul.appendChild(deadlineItem((track === 'uncapped' ? '' : 'If places are unlimited: ') + 'Qualify and enter by', add(d(e.regClose), -7)));
             if (e.ekaDeadline) ul.appendChild(deadlineItem('Pay your entry fee to the EKA by', d(e.ekaDeadline)));

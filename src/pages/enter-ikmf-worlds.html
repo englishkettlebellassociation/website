@@ -1,0 +1,41 @@
+---
+title: Enter the IKMF World Championships
+lede: Part 1, 7–9 May 2027, Novi Sad, Serbia. Enter with the England team and pay by 28 February for the early bird fee.
+description: Enter the IKMF World Championships 2027 (Part 1) in Serbia with the England team: choose your lifts and categories, see your qualifying targets, then pay in the EKA store.
+section: compete
+---
+    <script>
+      /* ===== Event settings: edit these for each event =====
+         To make an entry page for another England team event, copy this file, give it a new name
+         (e.g. enter-iukl-worlds.html) and change these settings. Then put the page name in the event's
+         "EKA entry and payment link" column in content/calendar.xlsx.
+         scriptUrl: the web app address from tools/competition-entry-webapp.gs, set up in the EKA's Google account.
+                    One web app can take entries for every England team event. Leave it empty and the page
+                    shows the lifts and targets but doesn't take entries yet. */
+      window.EKA_ENTRY = {
+        kind: 'team',
+        event: 'IKMF World Championships 2027, Part 1',
+        date: 'Friday 7 to Sunday 9 May 2027',
+        year: 2027,                                   // age groups use age at the end of this year
+        venue: 'SPENS, Sutjeska 2, Novi Sad, Serbia',
+        closes: '2027-02-28T23:59:00',                // UK time: entries close after this (end of the early bird fees)
+        closesNote: 'If places are limited, you need to qualify by 26 February 2027',
+        feeText: 'Early bird fees end on 28 February 2027, so please confirm your place and pay by then. The fees are in the EKA store.',
+        intro: 'Enter here first, then pay your entry fee in the EKA store. The EKA sends the organiser one entry for the whole England team. You need to be a current <a href="membership.html">EKA member</a> and to <a href="qualification.html">meet the qualifying standard</a>. The organiser hasn’t published the full list of lifts yet, so we’ll contact you if one you choose isn’t on the programme.',
+        payNote: 'by 28 February 2027, for the early bird fee',
+        payLink: 'https://membermojo.co.uk/englishkettlebellassociation/store',
+        maxLifts: 3,                                  // different lifts per lifter
+        feds: ['IKMF'],
+        // No "lifts" list yet, so every IKMF lift is offered. When the programme is published, add one like the
+        // list in enter-ikmf-europeans.html, and take the last sentence out of "intro" above.
+        askDob: true,
+        askQualified: true,
+        declarations: [
+          'I’ve passed the IKMF judge course, or will have before the event. The EKA needs this from every lifter it enters in IKMF international events.'
+        ],
+        contact: '',                                  // blank: lifters are pointed to the contact page
+        scriptUrl: 'https://script.google.com/macros/s/AKfycbwlC3KqYoQBCnhFKcQiHjoS3E6awvO7mv6_0YIeaAggMLQD0TwJgrrCmSkJsTpLYCadmw/exec'
+      };
+    </script>
+
+{{include:entry-form}}

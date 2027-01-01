@@ -33,8 +33,8 @@ they want to enter, and send their details to a Google Sheet. They get a confirm
 
 - **enter.html** is the Southern Qualifier (a qualifying competition): the host fee is paid by bank
   transfer, with the details sent by email only, and the EKA qualification fee in the EKA store.
-- **enter-ikmf-europeans.html** is an England team event: after entering, lifters are taken to the
-  EKA store to pay their entry fee. For another team event, copy this page, give the copy a new name
+- **enter-ikmf-europeans.html**, **enter-ikmf-worlds.html** and **enter-wksf-world-cup.html** are England team events: after entering, lifters are taken to the
+  EKA store to pay their entry fee. For another team event, copy one of these pages, give the copy a new name
   (e.g. `enter-iukl-worlds.html`) and change the settings block at the top: event, dates, closing date,
   fees, federation and the lifts on offer.
 - **Setting up the sheet and emails:** follow the steps at the top of `tools/competition-entry-webapp.gs`.
