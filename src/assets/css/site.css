@@ -870,3 +870,10 @@ details > *:not(summary) { margin-top: 0; }
 .bl-info::after { content: ""; position: absolute; inset: -0.5rem; }
 .bl-more { margin: 0; padding: 0; border-top: 1px solid var(--line); border-bottom: 0; max-width: none; }
 .bl-more summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 0; }
+
+/* Home: in the news */
+.news-item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; max-width: 46rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; text-decoration: none; color: var(--ink); }
+.news-item:hover { border-color: #c8102e; }
+.news-source { color: var(--steel); font-size: 0.95rem; }
+.news-title { font: 700 1.3rem/1.25 var(--display); }
+.news-more { color: var(--red); font-weight: 600; text-decoration: underline; }
