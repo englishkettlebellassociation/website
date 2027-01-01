@@ -845,3 +845,28 @@ details > *:not(summary) { margin-top: 0; }
 .event:has(.event-poster[hidden]) { grid-template-columns: 6.5rem 1fr; }
 @media (max-width: 860px) { .event { grid-template-columns: 6.5rem 1fr; } .event-poster { grid-column: 2; max-width: 14rem; } .event-poster.is-logo { max-width: 9rem; } }
 @media (max-width: 600px) { .event { grid-template-columns: 1fr; } .event-poster { grid-column: auto; } }
+
+/* ---------- Qualification targets grouped by lift ---------- */
+.bl-switch { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; }
+.bl-switch span { font-weight: 600; margin-right: 0.25rem; }
+.bl-switch button { font: 600 0.95rem var(--body); padding: 0.45rem 0.95rem; min-height: 2.75rem; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.bl-switch button.is-on { background: #0c3b5e; border-color: #0c3b5e; color: #fff; }
+.bl-switch button:focus-visible, .bl-more summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.bl-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); }
+.bl-block { padding: 0.75rem 0 0.35rem; border-top: 1px solid var(--line); }
+.bl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.bl-label { display: block; font-weight: 700; margin-bottom: 0.2rem; }
+.bl-how { font-size: 0.9rem; color: var(--steel); }
+.bl-target { text-align: right; flex: none; }
+.bl-target .tl-num { font-size: 2rem; }
+.bl-cats { list-style: none; margin: 0.5rem 0 0; padding: 0 0 0 0.75rem; border-left: 3px solid var(--line); }
+.bl-cat { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.2rem 0.6rem; padding: 0.35rem 0; margin: 0; font-size: 0.92rem; }
+.bl-cat-meta, .bl-cat-warn { display: block; font-size: 0.82rem; color: var(--steel); }
+.bl-cat-warn { color: var(--red); font-weight: 600; }
+.bl-cat-val { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.bl-cat-val .tl-sub { font-weight: 400; }
+.bl-fed { display: inline-block; padding: 0.02rem 0.4rem; border-radius: 4px; border: 1px solid var(--line); font-size: 0.75rem; font-weight: 700; color: var(--ink); background: var(--chalk); }
+.bl-info { width: 1.75rem; height: 1.75rem; font-size: 0.85rem; position: relative; }
+.bl-info::after { content: ""; position: absolute; inset: -0.5rem; }
+.bl-more { margin: 0; padding: 0; border-top: 1px solid var(--line); border-bottom: 0; max-width: none; }
+.bl-more summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; padding: 0.7rem 0; }

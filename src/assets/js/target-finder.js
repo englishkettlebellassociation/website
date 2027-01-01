@@ -1,5 +1,7 @@
 /* Find your qualification target: the tool on the Qualify page and the competition entry page.
    The page provides the targets as window.EKA_TARGETS (built from content/qualification-targets.xlsx).
+   With window.EKA_FINDER_BY_LIFT = true (the Qualify page) results are grouped by lift, one card each, with the
+   federations and categories every target covers. A switch shows the older view by federation.
    A page can add hooks in window.EKAFinderHooks: line(li, row, kb) for each target line, render(details) after each update. */
 (function () {
   var D = window.EKA_TARGETS;
@@ -262,6 +264,153 @@
     if (/pentathlon/i.test(r.l) && r.u === 'points') box.appendChild(pentaHelper(r.t, r.l, r.s));
   }
 
+  // ---------- results by lift (Qualify page) ----------
+  var BY_LIFT = !!window.EKA_FINDER_BY_LIFT, view = 'lift';
+  function make(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function anyBell(r) { return r.b === '' && r.u === 'points' && !/pentathlon/i.test(r.l); }
+  function isPro(r) {   // the open / professional divisions
+    if (r.f === 'IKMF') return ageInfo(r.f, r.a).kind === 'adult';
+    return /^(elite|open)|^adult\/open pro/i.test(r.a) || (/^adult\/open$/i.test(r.a) && kbNum(r.b) === (r.s === 'Male' ? 32 : 24));
+  }
+  function tierOf(r, age) {
+    if (isPro(r)) return age >= 19 ? 'pro' : 'more';
+    return r._el.order === 0 || r._el.order === 4 ? 'own' : 'more';
+  }
+  function catName(r) {
+    return r.a.replace(/\s*\(\d+(?:\/\d+)?kg\)$/, '').replace(/ : .*$/, '').replace(/ division$/i, '').replace(/(\d)-(\d)/g, '$1–$2').replace(/^Elite$/, 'Open / Elite');
+  }
+  function onBell(r, bell) {   // reps an IKMF points target needs on a kettlebell, or null if IKMF's maximum pace rules it out
+    var c = COEF[kbNum(bell)]; if (!c) return null;
+    var n = Math.ceil(r.t / c - 1e-9), cap = repCap(r.l);
+    return cap && n > cap.max ? null : n;
+  }
+  function unitOf(r) { return r.u === 'minutes' ? (r.t === 1 ? 'minute' : 'minutes') : (r.u === 'points' || /biathlon/i.test(r.l)) ? 'points' : 'reps'; }
+  function buildBlocks(items, kb) {
+    var blocks = [], byKey = {};
+    function block(l, bell, unit) {
+      var k = l + '|' + bell + '|' + unit;
+      if (!byKey[k]) { byKey[k] = { l: l, bell: bell, unit: unit, rows: [] }; blocks.push(byKey[k]); }
+      return byKey[k];
+    }
+    items.forEach(function (r) { if (!anyBell(r)) block(r.l, r.b, r.t === null || r.t === undefined ? '' : unitOf(r)).rows.push({ r: r, v: r.t }); });
+    items.filter(anyBell).forEach(function (r) {
+      var placed = false;   // IKMF points: join the rep targets for the same lift, converted to that kettlebell
+      blocks.forEach(function (b) {
+        if (b.l !== r.l || b.unit !== 'reps' || !kbNum(b.bell)) return;
+        b.rows.push({ r: r, v: onBell(r, b.bell), conv: true }); placed = true;
+      });
+      if (!placed) {
+        var n = kb ? onBell(r, kb) : null;
+        block(r.l, kb || '', kb && n !== null ? 'reps' : 'points').rows.push(kb && n !== null ? { r: r, v: n, conv: true } : { r: r, v: r.t });
+      }
+    });
+    blocks.sort(function (x, y) { return x.l.localeCompare(y.l) || kbNum(y.bell) - kbNum(x.bell); });
+    return blocks;
+  }
+  function blockNode(b, label) {
+    var box = make('div', 'bl-block'), top = make('div', 'bl-top'), left = make('div', 'bl-what'), right = make('div', 'bl-target');
+    if (label) left.appendChild(make('span', 'bl-label', label));
+    var how = make('span', 'bl-how');
+    if (kbNum(b.bell)) { how.appendChild(kbChip(b.bell)); }
+    else if (b.unit === 'points') how.appendChild(document.createTextNode(/pentathlon/i.test(b.l) ? 'Your choice of kettlebells' : 'Any kettlebell'));
+    if (switchOf(b.l)) how.appendChild(document.createTextNode((how.childNodes.length ? ' · ' : '') + cap1(switchOf(b.l))));
+    left.appendChild(how);
+    var vals = b.rows.filter(function (x) { return x.v !== null && x.v !== undefined; }).map(function (x) { return x.v; });
+    var max = Math.max.apply(null, vals), min = Math.min.apply(null, vals), same = max === min;
+    var close = max - min <= Math.max(2, max * 0.03);   // near enough to show as one number; otherwise show the range
+    var show = function (v) { return b.unit === 'minutes' ? fmtMin(v) : v; };
+    if (!vals.length) right.appendChild(make('span', 'tl-text', 'Agreed individually'));
+    else {
+      right.appendChild(make('span', 'tl-num', close ? show(max) : show(min) + '–' + show(max)));
+      right.appendChild(document.createTextNode(' ')); right.appendChild(make('span', 'tl-unit', b.unit));
+      if (vals.length > 1) right.appendChild(make('span', 'tl-sub', same ? 'same for ' + (vals.length === 2 ? 'both' : 'all ' + vals.length) : close ? 'reaches ' + (vals.length === 2 ? 'both' : 'all ' + vals.length) : 'depends on category'));
+      else if (b.rows[0].conv) right.appendChild(make('span', 'tl-sub', b.rows[0].r.t + ' points'));
+      else if (b.unit === 'points' && !b.bell) {
+        var cap = repCap(b.l), light = cap && Object.keys(COEF).map(Number).sort(function (x, y) { return x - y; }).filter(function (kg) { return Math.ceil(max / COEF[kg]) <= cap.max; })[0];
+        if (light > 8) { var s = make('span', 'tl-sub', 'Needs '); s.appendChild(kbChip(light + 'kg')); s.appendChild(document.createTextNode(' or heavier')); right.appendChild(s); }
+      }
+    }
+    top.appendChild(left); top.appendChild(right); box.appendChild(top);
+    var ul = make('ul', 'bl-cats');
+    b.rows.sort(function (x, y) { return x.r._el.order - y.r._el.order || x.r.f.localeCompare(y.r.f); }).forEach(function (x) {
+      var r = x.r, li = make('li', 'bl-cat'), txt = make('div', 'bl-cat-text');
+      txt.appendChild(make('span', 'bl-fed bl-' + r.f.toLowerCase(), r.f)); txt.appendChild(document.createTextNode(' '));
+      txt.appendChild(make('strong', '', catName(r)));
+      var bits = [r.w, shortEvent(r.e)];
+      if (r._el.order === 3 || r._el.order === 4) bits.push(r._el.tag);
+      if (anyBell(r) && b.bell) bits.push('any kettlebell, by points');
+      txt.appendChild(make('span', 'bl-cat-meta', bits.filter(Boolean).join(' · ')));
+      var val = make('span', 'bl-cat-val');
+      if (x.v === null && x.conv) { val.textContent = r.t + ' points'; txt.appendChild(make('span', 'bl-cat-warn', 'Too many reps on ' + b.bell + ' for IKMF’s maximum pace: use a heavier kettlebell')); }
+      else if (x.v !== null && x.v !== undefined && b.rows.length > 1) {   // a single category: the large number already says it
+        val.textContent = (b.unit === 'minutes' ? fmtMin(x.v) : x.v) + ' ' + b.unit;
+        if (x.conv) val.appendChild(make('span', 'tl-sub', r.t + ' points'));
+      }
+      var btn = make('button', 'tl-info bl-info'), pid = 'tl-panel-' + (++uid), panel = make('div', 'tl-panel'), built = false;
+      btn.type = 'button'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', pid);
+      btn.innerHTML = '<span aria-hidden="true">i</span>'; btn.appendChild(make('span', 'sr-only', 'How this target is set: ' + r.f + ' ' + catName(r) + ', ' + family(r.l)));
+      panel.id = pid; panel.hidden = true;
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open)); panel.hidden = !open;
+        if (open && !built) { buildPanel(panel, r, b.bell); built = true; }
+      });
+      li.setAttribute('data-target', r.f + '|' + r.a + '|' + r.l + '|' + r.e + '|' + r.b + '|' + r.t);
+      li.appendChild(txt); li.appendChild(val); li.appendChild(btn); li.appendChild(panel); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+  function ownLabel(b, age) {
+    if (age < 19 && b.rows.every(function (x) { return x.r._el.order === 0; })) return 'Your age group';
+    var names = { adult: 'Amateur', u23: 'Under 23', vet: 'Veteran', junior: 'Junior', student: 'Student', para: 'Para-athlete' }, out = [];
+    b.rows.forEach(function (x) { var n = names[ageInfo(x.r.f, x.r.a).kind]; if (out.indexOf(n) < 0) out.push(n); });
+    return age >= 40 && out.length === 1 && out[0] === 'Veteran' ? 'Your age group' : out.join(' / ');
+  }
+  function renderByLift(picked, d, kb, lift, fed) {
+    var lifts = {}, names = [];
+    picked.forEach(function (r) { var k = family(r.l); if (!lifts[k]) { lifts[k] = { own: [], pro: [], more: [] }; names.push(k); } lifts[k][tierOf(r, d.age)].push(r); });
+    if (!names.length) { el.summary.textContent = 'Nothing matches. Try “Any” for one of the lift options.'; return; }
+    el.summary.textContent = names.length + (names.length === 1 ? ' lift' : ' lifts') + ' for a ' + d.age + '-year-old ' + d.sex.toLowerCase() + ' lifter at ' + d.bw + 'kg in ' + el.year.value +
+      (fed ? ', ' + fed + ' only' : '') + '.' + (!lift ? ' Choose a lift to narrow this down.' : '');
+    GROUP_ORDER.forEach(function (g) {
+      var inGroup = names.filter(function (n) { return liftGroup(n) === g; }).sort(liftSort);
+      if (!inGroup.length) return;
+      var sec = make('section', 'finder-fed'); sec.appendChild(make('h3', '', g));
+      var grid = make('div', 'finder-cards bl-cards');
+      inGroup.forEach(function (n) {
+        var L = lifts[n], card = make('article', 'finder-card bl-card'), head = make('header'); head.appendChild(make('h4', '', n)); card.appendChild(head);
+        var own = buildBlocks(L.own, kb), pro = buildBlocks(L.pro, kb), more = buildBlocks(L.more, kb);
+        own.forEach(function (b) { card.appendChild(blockNode(b, ownLabel(b, d.age))); });
+        pro.forEach(function (b) { card.appendChild(blockNode(b, 'Open / Pro')); });
+        if (more.length) {
+          var det = make('details', 'bl-more'), c = L.more.length;
+          det.appendChild(make('summary', '', (d.age < 19 ? 'Lifting up an age group' : d.age >= 40 ? 'Younger and amateur categories' : 'Other categories') + ' (' + c + ')'));
+          more.forEach(function (b) { det.appendChild(blockNode(b, '')); });
+          if (!own.length && !pro.length) det.open = true;
+          card.appendChild(det);
+        }
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid); el.results.appendChild(sec);
+    });
+  }
+  function addViewSwitch() {
+    var bar = make('div', 'bl-switch'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Group targets by');
+    bar.appendChild(make('span', '', 'Group by'));
+    [['lift', 'Lift'], ['fed', 'Federation']].forEach(function (o) {
+      var b = make('button', view === o[0] ? 'is-on' : '', o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(view === o[0]));
+      b.addEventListener('click', function () {
+        view = o[0];
+        bar.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+        render();
+      });
+      bar.appendChild(b);
+    });
+    el.summary.parentNode.insertBefore(bar, el.summary);
+  }
+  if (BY_LIFT) addViewSwitch();
+
   function render() {
     var d = details();
     el.results.innerHTML = '';
@@ -282,6 +431,7 @@
       byLift[k].push(r);
     });
     var picked = order.map(function (k) { return pickCategory(byLift[k], d.bw); });
+    if (BY_LIFT && view === 'lift') { renderByLift(picked, d, kb, lift, fed); return; }
     // cards: federation / age group / kettlebell
     var cards = {}, cardOrder = [];
     picked.forEach(function (r) {

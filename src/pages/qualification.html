@@ -27,7 +27,7 @@ section: compete
     <section class="section" id="find-target">
       <div class="wrap">
         <h2>Find your qualification target</h2>
-        <p class="section-intro">Tell us about you and what you want to lift. You’ll see every category you can enter, in every federation, with its target.</p>
+        <p class="section-intro">Tell us about you and what you want to lift. You’ll get one card for each lift, showing your target and the federations and categories it covers. If targets are within a few reps, the large number reaches them all. If they differ by more, you’ll see the range.</p>
         <form class="finder" id="finder" onsubmit="return false" novalidate>
           <fieldset>
             <legend>About you</legend>
@@ -57,11 +57,12 @@ section: compete
         </form>
         <p class="finder-summary" id="finder-summary" aria-live="polite"></p>
         <div class="finder-results" id="finder-results"></div>
+        <p class="small-print">Seeing categories together doesn’t change what a qualification covers: you qualify for the lift, kettlebell and division you lifted.</p>
         <p class="small-print">Your age group is the age you will be at the end of the year you compete. Check exact bodyweight limits with the federation before you weigh in. Prefer to see everything at once? <a href="assets/docs/eka-qualification-targets.xlsx" download>Download all targets as a spreadsheet</a>.</p>
       </div>
     </section>
 
-    <script>window.EKA_TARGETS = {{targets_json}};</script>
+    <script>window.EKA_TARGETS = {{targets_json}}; window.EKA_FINDER_BY_LIFT = true;</script>
     <script src="assets/js/target-finder.js"></script>
 
     <section class="section">
