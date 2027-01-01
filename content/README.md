@@ -37,6 +37,8 @@ they want to enter, and send their details to a Google Sheet. They get a confirm
   EKA store to pay their entry fee. For another team event, copy one of these pages, give the copy a new name
   (e.g. `enter-iukl-worlds.html`) and change the settings block at the top: event, dates, closing date,
   fees, federation and the lifts on offer.
+- **Entry deadlines for international events** are 3 days before the organiser's early bird (lowest) rate ends. Set the same
+  date in two places: `closes` on the entry page, and **EKA entry and payment deadline** in `calendar.xlsx`.
 - **Setting up the sheet and emails:** follow the steps at the top of `tools/competition-entry-webapp.gs`.
   Team events use one sheet and one web app in the EKA's Google account; paste its address into
   `scriptUrl` on every team entry page. Without an address, a page shows the lifts and targets but
