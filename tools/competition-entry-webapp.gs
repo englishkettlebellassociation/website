@@ -160,10 +160,12 @@ function doPost(e) {
   var title = eventName + (eventDate ? ', ' + eventDate : '');
   var pay = team
     ? '\n\nNEXT: PAY YOUR ENTRY FEE\nPay in the EKA store: ' + S.ekaStore + '\nChoose the product for this competition and the number of entries above (' + lifts.length + ').' +
+      '\nPlease choose bank transfer (BACS) at the store checkout if you can: it costs the EKA less than a card payment.' +
       '\nYour place is confirmed once you have paid and met the qualifying standard.'
     : '\n\nPLEASE PAY BEFORE ENTRIES CLOSE\n1. The host fee of ' + S.hostFee + ' by bank transfer:\n   Account name: ' + S.bankAccountName +
       '\n   Sort code: ' + S.bankSortCode + '\n   Account number: ' + S.bankAccountNumber + '\n   Reference: ' + ref +
-      '\n2. The EKA qualification fee of £' + (+p.ekaFee || 0) + ' in the EKA store: ' + S.ekaStore;
+      '\n2. The EKA qualification fee of £' + (+p.ekaFee || 0) + ' in the EKA store: ' + S.ekaStore +
+      '\n   Please choose bank transfer (BACS) at the store checkout if you can: it costs the EKA less than a card payment.';
   MailApp.sendEmail(clean_(p.email), 'Your entry: ' + title,
     'Hi ' + first + ',\n\nThank you for entering the ' + title + '. ' + (team ? 'Your lifts, categories and qualifying targets:' : 'Your lifts and qualification targets:') +
     '\n\n' + summary + pay +

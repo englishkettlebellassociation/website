@@ -45,6 +45,14 @@ they want to enter, and send their details to a Google Sheet. They get a confirm
   **EKA entry and payment link** column in `calendar.xlsx` for team events, so **Enter and pay** opens it,
   or in the **Event link** column for a qualifier, which shows an **Enter online** button.
 
+## Payments
+
+All payments to the EKA go through Membermojo, including bank transfers (BACS), so they can be matched to
+membership records and competition entries. Link to the Membermojo store or joining page, never to a separate
+Stripe payment link, and don't publish the EKA's bank details here. Lifters are asked to pay by bank transfer
+because the fees are lower than for cards. The full explanation is on `membership.html` under "How to pay the EKA";
+other pages link to it.
+
 ## Ranked athletes' certificates
 
 Each folder in `certificates/` is one athlete, and the **folder name is the name shown on the

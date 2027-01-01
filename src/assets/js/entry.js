@@ -31,7 +31,8 @@
       money(C.ekaFirst) + ' for your first lift and ' + money(C.ekaExtra) + ' for each additional lift, paid in the '));
   }
   $('ef-fees').appendChild(storeLink);
-  $('ef-fees').appendChild(document.createTextNode(TEAM ? ' once you’ve entered here.' : '.'));
+  var BACS_TIP = 'Please choose bank transfer (BACS) at the store checkout if you can: it costs the EKA less than a card payment.';
+  $('ef-fees').appendChild(document.createTextNode((TEAM ? ' once you’ve entered here. ' : '. ') + BACS_TIP));
   $('ef-intro').innerHTML = C.intro || (TEAM
     ? 'Enter here first, then pay your entry fee in the EKA store. The EKA sends the organiser one entry for the whole England team. You need to be a current <a href="membership.html">EKA member</a> and to <a href="qualification.html">meet the qualifying standard</a>.'
     : 'One set on the platform can count for more than one federation, so you can qualify the same lift for IKMF, IUKL and WKSF at once. You need to be a current <a href="membership.html">EKA member</a> to qualify.');
@@ -335,6 +336,7 @@
     li2.appendChild(make('strong', null, 'EKA qualification fee: ' + money(p.ekaFee)));
     var a = make('a', 'btn btn-primary btn-small', 'Pay in the EKA store'); a.href = payLink; a.target = '_blank'; a.rel = 'noopener';
     li2.appendChild(a);
+    li2.appendChild(make('p', 'small-print', BACS_TIP));
     ol.appendChild(li1); ol.appendChild(li2); box.appendChild(ol);
     box.appendChild(make('p', 'small-print', 'To change your entry, reply to the confirmation email. We’ll send flight times nearer the day.'));
     box.focus();
@@ -346,6 +348,7 @@
     box.appendChild(make('h2', null, 'Thank you, ' + p.name.split(' ')[0] + '. Your entry is in.'));
     box.appendChild(make('p', null, 'We’ve emailed a copy to ' + p.email + '. Your last step is to pay your entry fee in the EKA store' +
       (C.payNote ? ' (' + C.payNote + ')' : '') + '. Your place is confirmed once you’ve paid and met the qualifying standard.'));
+    box.appendChild(make('p', null, BACS_TIP));
     var go = make('a', 'btn btn-primary', 'Pay my entry fee'); go.href = payLink;
     var wrap = make('p', 'entry-go'); wrap.appendChild(go); box.appendChild(wrap);
     var count = make('p', 'small-print'); box.appendChild(count);
