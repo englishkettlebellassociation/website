@@ -1,0 +1,33 @@
+---
+title: Enter the IUKL European Championship
+lede: Astillero, Spain, June 2027. Enter with the England team.
+description: Enter the IUKL European Championship 2027 in Astillero, Spain with the England team: choose your lifts and categories and see your qualifying targets.
+section: compete
+---
+    <script>
+      /* ===== Event settings =====
+         The dates, place, organiser's fees and EKA deadline come from this event's row in content/calendar.xlsx.
+         Until "EKA entry and payment deadline" is filled in there, lifters can enter and are told they'll pay later.
+         Once it is, the page asks them to pay in the EKA store and closes after that date. */
+      window.EKA_ENTRY = {
+        kind: 'team',
+        event: 'IUKL European Championship 2027',   // the name in the "Competition" column of the entries sheet
+        year: 2027,                                   // age groups use age at the end of this year
+        introExtra: 'Interested in a relay? Tell us in “Anything else?” at the end of the form. The IUKL’s annual licence (€60, €30 for para-athletes, none for under-18s) is paid with your entry fee if this is your first IUKL event of the year.',
+        payLink: 'https://membermojo.co.uk/englishkettlebellassociation/store',
+        maxLifts: 6,                                  // different lifts per lifter
+        feds: ['IUKL'],
+        lifts: [                                      // the lifts on offer, named as in the qualification targets
+          "Two-arm jerk 10'", "Snatch 10'", "Two-arm long cycle 10'", "Snatch 12'", "Biathlon 10'"
+        ],
+        allRound: true,                               // adds the all-round, with its three targets
+        teamForm: true,                               // asks for what the IUKL team entry form needs
+        askDob: true,
+        askQualified: true,
+        declarations: [],
+        contact: '',                                  // blank: lifters are pointed to the contact page
+        scriptUrl: 'https://script.google.com/macros/s/AKfycbwlC3KqYoQBCnhFKcQiHjoS3E6awvO7mv6_0YIeaAggMLQD0TwJgrrCmSkJsTpLYCadmw/exec'
+      };
+    </script>
+
+{{include:entry-form}}

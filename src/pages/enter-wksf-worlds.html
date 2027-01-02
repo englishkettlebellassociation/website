@@ -1,0 +1,34 @@
+---
+title: Enter the WKSF World Championship
+lede: Portugal, June 2027. Enter with the England team.
+description: Enter the WKSF World Championship 2027 in Portugal with the England team: choose your lifts and categories and see your qualifying targets.
+section: compete
+---
+    <script>
+      /* ===== Event settings =====
+         The dates, place, organiser's fees and EKA deadline come from this event's row in content/calendar.xlsx.
+         Until "EKA entry and payment deadline" is filled in there, lifters can enter and are told they'll pay later.
+         Once it is, the page asks them to pay in the EKA store and closes after that date. */
+      window.EKA_ENTRY = {
+        kind: 'team',
+        event: 'WKSF World Championship 2027',   // the name in the "Competition" column of the entries sheet
+        year: 2027,                                   // age groups use age at the end of this year
+        introExtra: 'Elite places are limited to two lifters in each weight category and lift, settled 10 weeks before the event. The other categories are unlimited. Interested in the long cycle relay? Tell us in “Anything else?” at the end of the form. The WKSF asks every lifter to bring a passport and two copies of a medical examination certificate for the sport.',
+        payLink: 'https://membermojo.co.uk/englishkettlebellassociation/store',
+        maxLifts: 8,                                  // different lifts per lifter
+        feds: ['WKSF'],
+        lifts: [                                      // the lifts on offer, named as in the qualification targets
+          "Two-arm long cycle 10'", "Biathlon 10'",
+          "One-arm long cycle 30'", "One-arm jerk 30'", "Snatch 30'",
+          "Snatch 10'", "Snatch 12'", "One-arm long cycle 10'",
+          "Long cycle 10'", "Jerk 10'"                // para-athletes
+        ],
+        askDob: true,
+        askQualified: true,
+        declarations: [],
+        contact: '',                                  // blank: lifters are pointed to the contact page
+        scriptUrl: 'https://script.google.com/macros/s/AKfycbwlC3KqYoQBCnhFKcQiHjoS3E6awvO7mv6_0YIeaAggMLQD0TwJgrrCmSkJsTpLYCadmw/exec'
+      };
+    </script>
+
+{{include:entry-form}}

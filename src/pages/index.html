@@ -56,8 +56,9 @@ description: The official website of the English Kettlebell Association, the nat
           var li = el('li', 'up-item');
           var a = el('a'); a.href = 'calendar.html#ev-' + e.start + '-' + e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
           var date = el('span', 'up-date');
-          date.appendChild(el('span', 'up-day', +s === +en ? String(s.getDate()) : (s.getMonth() === en.getMonth() ? s.getDate() + '–' + en.getDate() : s.getDate() + '+')));
-          date.appendChild(el('span', 'up-month', MONTHS[s.getMonth()] + ' ' + s.getFullYear()));
+          var prov = e.status === 'Provisional';   // only the month is known
+          date.appendChild(el('span', 'up-day', prov ? MONTHS[s.getMonth()] : +s === +en ? String(s.getDate()) : (s.getMonth() === en.getMonth() ? s.getDate() + '–' + en.getDate() : s.getDate() + '+')));
+          date.appendChild(el('span', 'up-month', prov ? String(s.getFullYear()) : MONTHS[s.getMonth()] + ' ' + s.getFullYear()));
           a.appendChild(date);
           var body = el('span', 'up-body');
           body.appendChild(el('span', 'tag' + (e.type === 'England team event' ? ' tag-england' : ''), LABEL[e.type] || e.type));
@@ -69,7 +70,7 @@ description: The official website of the English Kettlebell Association, the nat
           if (e.type === 'England team event') {
             var tr = (e.track || 'TBC').toLowerCase();
             var payBy = e.ekaDeadline ? d(e.ekaDeadline) : null;
-            if (tr !== 'uncapped') [['Qualify by', add(s, -70)], ['Accept your place by', add(s, -63)]].forEach(function (x) { if (!payBy || x[1] < payBy) dl.push(x); });
+            if (tr !== 'uncapped' && !prov) [['Qualify by', add(s, -70)], ['Accept your place by', add(s, -63)]].forEach(function (x) { if (!payBy || x[1] < payBy) dl.push(x); });
             if (!payBy && tr !== 'capped' && e.regClose) dl.push(['Qualify and enter by', add(d(e.regClose), -7)]);
             if (payBy) dl.push(['Qualify, enter and pay by', payBy]);
           } else {

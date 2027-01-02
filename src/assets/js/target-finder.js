@@ -30,7 +30,7 @@
   function switchOf(l) { var m = l.match(/, (single switch|multi-switch)$/); return m ? m[1] : ''; }
   function minutesOf(l) { var m = l.match(/(\d+)'/); return m ? +m[1] : 0; }
   function liftGroup(fam) {
-    if (/biathlon|pentathlon|chosen/i.test(fam)) return 'Multi-lift and other';
+    if (/biathlon|all-round|pentathlon|chosen/i.test(fam)) return 'Multi-lift and other';
     var m = minutesOf(fam);
     if (m >= 60) return 'Marathon: 60 minutes';
     if (m >= 30) return 'Half marathon: 30 minutes';
@@ -201,6 +201,7 @@
     var timed = r.u === 'minutes', pts = r.u === 'points', bi = /biathlon/i.test(r.l) && !timed;   // biathlon targets are a points score
     if (r.t === null || r.t === undefined) {
       tgt.innerHTML = '<span class="tl-text">Agreed individually</span>';
+      if (HOOKS.text && HOOKS.text(r)) { tgt.firstChild.textContent = HOOKS.text(r); li.classList.add('tl-long'); }
     } else {
       tgt.innerHTML = '<span class="tl-num"></span> <span class="tl-unit"></span>';
       tgt.querySelector('.tl-num').textContent = timed ? fmtMin(r.t) : r.t;

@@ -37,8 +37,14 @@ they want to enter, and send their details to a Google Sheet. They get a confirm
   EKA store to pay their entry fee. For another team event, copy one of these pages, give the copy a new name
   (e.g. `enter-iukl-worlds.html`) and change the settings block at the top: event, dates, closing date,
   fees, federation and the lifts on offer.
-- **Entry deadlines for international events** are one week before the organiser's early bird (lowest) rate ends. Set the same
-  date in two places: `closes` on the entry page, and **EKA entry and payment deadline** in `calendar.xlsx`.
+- **Entry deadlines for international events** are one week before the organiser's early bird (lowest) rate ends. Set the date
+  once, in **EKA entry and payment deadline** in `calendar.xlsx`: the calendar and the event's entry page both use it.
+- **Every England team event has an entry page** (the `enter-*.html` pages). Until its deadline is filled in, lifters can enter
+  and are told they'll pay later. Once it is, the page sends them to the EKA store to pay, and closes after that date.
+  All entries go to the same Google Sheet; filter the **Competition** column to see one event.
+- **IUKL events** also ask for what the IUKL's team entry form needs (`teamForm` on the page): passport name, coach, IUKL rank,
+  best results, and whether biathlon and all-round results count separately too. In the Google Sheet, **England team > Make IUKL
+  entry form** turns the entries into lines to copy into the IUKL's form (Asian form for Haining, European form for the rest).
 - **Setting up the sheet and emails:** follow the steps at the top of `tools/competition-entry-webapp.gs`.
   Team events use one sheet and one web app in the EKA's Google account; paste its address into
   `scriptUrl` on every team entry page. Without an address, a page shows the lifts and targets but

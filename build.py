@@ -133,6 +133,9 @@ def render(href, meta, body):
         body = body.replace("{{athletes_json}}", json.dumps(slim, ensure_ascii=False).replace("</", "<\\/"))
         body = body.replace("{{athletes_cards}}", athlete_cards())
         body = body.replace("{{athletes_count}}", str(len(ATHLETES)))
+    if "{{entry_event_json}}" in body:   # an entry page's own row in the calendar (matched by its page name)
+        own = next((ev for ev in load_calendar() if href in (ev["ekaPay"], ev["link"])), None)
+        body = body.replace("{{entry_event_json}}", json.dumps(own, ensure_ascii=False).replace("</", "<\\/"))
     if "{{calendar_json}}" in body:
         body = body.replace("{{calendar_json}}", json.dumps(load_calendar(), ensure_ascii=False).replace("</", "<\\/"))
     if "{{targets_json}}" in body:

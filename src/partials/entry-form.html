@@ -60,6 +60,16 @@
               <div class="finder-field" id="en-dob-field" hidden><label for="en-dob">Date of birth <span class="opt">for the entry list</span></label><input id="en-dob" type="date"></div>
             </div>
           </fieldset>
+          <fieldset id="en-team-set" hidden>
+            <legend>For the federation’s entry form</legend>
+            <div class="finder-row">
+              <div class="finder-field"><label for="en-first">First name <span class="opt">as on your passport</span></label><input id="en-first" type="text" autocomplete="given-name"></div>
+              <div class="finder-field"><label for="en-surname">Surname <span class="opt">as on your passport</span></label><input id="en-surname" type="text" autocomplete="family-name"></div>
+              <div class="finder-field"><label for="en-coach">Coach’s full name <span class="opt">if you have one</span></label><input id="en-coach" type="text"></div>
+              <div class="finder-field"><label for="en-rank">IUKL sports rank <span class="opt">if you have one</span></label>
+                <select id="en-rank"><option value="">None, or not sure</option><option>DISTINGUISHED-PROFI-IUKL</option><option>DESERVED-PROFI-IUKL</option><option>I-PROFI-IUKL</option><option>II-PROFI-IUKL</option><option>III-PROFI-IUKL</option><option>I-AMAT-IUKL</option><option>II-AMAT-IUKL</option><option>III-AMAT-IUKL</option><option>I-YOUTH-IUKL</option><option>II-YOUTH-IUKL</option><option>III-YOUTH-IUKL</option></select></div>
+            </div>
+          </fieldset>
           <fieldset>
             <legend>In case of emergency</legend>
             <div class="finder-row">
@@ -108,7 +118,8 @@
       </div>
     </section>
 
-<!-- shared by every entry page: settings are in window.EKA_ENTRY on the page -->
+<!-- shared by every entry page: settings are in window.EKA_ENTRY on the page, dates and deadline in content/calendar.xlsx -->
+    <script>window.EKA_EVENT = {{entry_event_json}};</script>
     <script>window.EKA_TARGETS = {{targets_json}};</script>
     <script src="assets/js/entry.js"></script>
     <script src="assets/js/target-finder.js"></script>
