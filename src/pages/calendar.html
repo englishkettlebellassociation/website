@@ -146,7 +146,7 @@ section: compete
             var links = el('p', 'event-entry-links');
             var a = el('a', null, 'How to qualify'); a.href = 'qualification.html'; links.appendChild(a);
             if (e.ekaPay && !shut) {
-              var pay = el('a', 'btn btn-primary btn-small', payBy || /^https?:/i.test(e.ekaPay) ? 'Enter and pay' : 'Enter now, pay later'); pay.href = e.ekaPay;
+              var pay = el('a', 'btn btn-primary btn-small', 'Enter and pay'); pay.href = e.ekaPay;
               if (/^https?:/i.test(e.ekaPay)) { pay.target = '_blank'; pay.rel = 'noopener'; }   // an entry page on this site opens in the same tab
               links.appendChild(document.createTextNode(' ')); links.appendChild(pay);
             }

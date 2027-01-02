@@ -286,6 +286,7 @@ function iuklRows_(comp, entries, lifts) {
     if (asian && +dob.slice(0, 4) > 2010) check.push('The form’s list of birth years stops at 2010');
     var line;
     if (asian) {
+      // Group A = professional, B = amateur
       var ab = /pro\b/i.test(age) ? 'A' : /amateur/i.test(age) ? 'B' : '';
       if (!ab) check.push('Choose group A or B');
       line = [ab, group, surname + ' ' + first, dob.slice(0, 4), weight, disc, kb ? kb[1] + ' kg' : '', best, e['Coach'] || ''];
@@ -293,7 +294,7 @@ function iuklRows_(comp, entries, lifts) {
       var type = /european/i.test(comp) ? 'European Championship' : 'World Championship';
       line = [type + (junior ? ' U.16-U.18' : u23 ? ' U.23' : vet ? ' Seniors' : para ? ' Para-athletes' : ' Open'), group, surname + ', ' + first, dob.slice(0, 4), weight, disc,
               kb ? kb[1] + ' kg' : '', best, e['Federation rank'] || '', e['Coach'] || ''];
-      if (type === 'European Championship' || para) check.push('Column 1 isn’t in the form’s list: check the wording with the IUKL');
+      if (para) check.push('Column 1 isn’t in the form’s list: check the wording with the IUKL');
       if (kb && ['32', '24', '16', '12', '8'].indexOf(kb[1]) < 0) check.push('The form has no ' + kb[1] + ' kg option');
     }
     return line.concat(['', check.join('. '), String(e['Notes'] || '')]).map(String);
